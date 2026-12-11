@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineamientos técnicos EBIM</title>
+<meta name="claude:search" content="Juego de cinco documentos técnicos versionados para una suite de ocho aplicaciones SaaS: panorama técnico con ficha, diagnóstico, madurez y riesgos por aplicación; principios de arquitectura y gobierno; estándares de frontend React con librerías aprobadas, de datos PostgreSQL y Supabase, y de backend Java hexagonal. Cada documento tiene código, versión, historial, reglas numeradas con nivel y diagramas, en colores teal y verde. Se navega por pestañas y se imprime como norma técnica con portada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: un juego de normas técnicas versionadas, sobrio, denso y verificable
+   IDEA la norma técnica impresa de EBIM: código de documento, versión, reglas con nivel y evidencia del código real
+   PICTURE un diagrama de arquitectura propio por documento (mapa de suite, capas, flujo, ER, hexágono)
+   COLOUR identidad de grupoebim.com: teal profundo #055658 dominante, lima #AEEA94 de acento, verde #5AA97F de apoyo, naranja para riesgo
+   TYPE DM Sans (tipografía de grupoebim.com) + JetBrains Mono para código
+   LAYOUT barra de pestañas; banda teal con código, título y conclusión; diagrama ancho debajo; reglas en filas */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1215);--ink:light-dark(#1F2124,#e8eef2);--mut:light-dark(#4b5563,#9fb0bb);
+--line:light-dark(#dde4e4,#24343a);--soft:light-dark(#f1f7f2,#12211e);--card:light-dark(#ffffff,#111b1f);
+--teal:light-dark(#056769,#5ec4b0);--band:light-dark(#055658,#073f40);--deep:#055658;--green:#5AA97F;--lime:#AEEA94;
+--warm:light-dark(#b4511a,#f0965c);--ok:light-dark(#177a47,#5fd08c);--warn:light-dark(#935a00,#f5b546);--bad:light-dark(#b42318,#ff8f85);
+--code:light-dark(#f4f7f8,#0f1a1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--teal)}
+code{font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere;font-variant-ligatures:none}
+:not(pre)>code{background:var(--code);padding:1px 5px;border-radius:5px}
+.top{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(5vw,16px)}
+@media(min-width:900px){.top{position:sticky;top:0}}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
+.brand svg{fill:var(--green)}
+.brand small{display:block;font-size:10px;font-weight:700;letter-spacing:.2em;opacity:.8}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs a{padding:10px 14px;border-radius:9px;text-decoration:none;color:var(--mut);font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.tabs a:hover{background:var(--soft);color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--band);color:#fff}
+.tabs a:focus-visible,button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.hero{background:var(--band);color:#fff}
+.wrap{max-width:1240px;margin:0 auto}
+.hero h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
+.hero .lede{font-size:clamp(17px,1.6vw,20px);max-width:62ch;margin:0;color:#e6f4ef}
+.meta{margin-top:14px;font-size:14px;color:#cfe8e0}
+.panel{background:var(--card);color:var(--ink);border-radius:14px;margin-top:28px;padding:18px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.panel figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+figure{margin:0}
+.dia{overflow-x:auto}
+.dia svg{display:block;width:100%;height:auto;min-width:720px}
+svg .t{font:500 13px "DM Sans",sans-serif;fill:var(--ink)}
+svg .tb{font:700 14px "DM Sans",sans-serif;fill:var(--ink)}
+svg .tm{font:400 12px "DM Sans",sans-serif;fill:var(--mut)}
+svg .mono{font:400 12px "JetBrains Mono",monospace;fill:var(--ink)}
+svg .w{fill:#fff}svg .wm{fill:#d5eee6}
+svg .big{font:800 28px "DM Sans",sans-serif}
+svg .bx{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+svg .bxj{fill:var(--card);stroke:var(--warm);stroke-width:2}
+svg .bxt{fill:var(--deep);stroke:none}
+svg .sft{fill:var(--soft);stroke:none}
+svg .ln{stroke:var(--teal);stroke-width:2;fill:none}
+svg .lnm{stroke:var(--mut);stroke-width:1.5;fill:none}
+svg .no{stroke:var(--bad);stroke-width:2;fill:none;stroke-dasharray:6 5}
+svg .tr{font:700 13px "DM Sans",sans-serif;fill:var(--bad)}
+svg .tt{font:700 14px "DM Sans",sans-serif;fill:var(--teal)}
+svg text{paint-order:stroke;stroke:var(--card);stroke-width:3px}
+svg .w,svg .wm,svg .nostroke{stroke:none}
+.doc{padding-top:8px}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:14px 0 6px;border-bottom:1px solid var(--line)}
+.toc button{flex:none;font:600 14px "DM Sans",sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer}
+.toc button:hover{background:color-mix(in srgb,var(--green) 25%,var(--soft))}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.15;letter-spacing:-.015em;margin:48px 0 10px;text-wrap:balance}
+h3{font-size:18px;margin:28px 0 8px}
+.prose p,.prose li{max-width:75ch}
+.intro{font-size:17px;color:var(--mut);max-width:75ch;margin:0 0 18px}
+.rules{border-top:1px solid var(--line)}
+.rule{display:grid;grid-template-columns:72px 124px minmax(0,1fr);gap:6px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.rule .id{font:600 13px "JetBrains Mono",monospace;color:var(--teal);padding-top:3px}
+.rule h4{margin:0 0 4px;font-size:16.5px}
+.rule p{margin:0 0 6px;max-width:75ch}
+.rule .ev{font-size:14px;color:var(--mut)}
+.rule .ev b{color:var(--ink);font-weight:600}
+.lv{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap;align-self:start;justify-self:start}
+.lv.o{background:var(--band);color:#fff}
+.lv.r{border:1.5px solid var(--green);color:var(--teal)}
+.lv.p{background:var(--bad);color:#fff}
+@media(max-width:640px){.rule{grid-template-columns:auto minmax(0,1fr)}.rule>div:last-child{grid-column:1/-1}}
+pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0 20px;overflow-x:auto}
+pre code{background:none;padding:0;white-space:pre;overflow-wrap:normal}
+.cp{position:absolute;top:8px;right:8px;font:600 12.5px "DM Sans",sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.pair .lab{font-weight:700;font-size:14px;margin-top:10px}
+.lab.bad{color:var(--bad)}.lab.good{color:var(--ok)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--mut);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.heat td,.heat th{padding:8px;font-size:13px}
+.heat th:first-child,.heat td:first-child{font-weight:700;font-size:14px;white-space:nowrap}
+.cell{display:block;border-radius:7px;padding:6px 8px;line-height:1.3;min-width:96px}
+.cell b{display:block;font-size:12.5px}
+.c-ok{background:color-mix(in srgb,var(--ok) 16%,transparent)}.c-ok b{color:var(--ok)}
+.c-warn{background:color-mix(in srgb,var(--warn) 18%,transparent)}.c-warn b{color:var(--warn)}
+.c-bad{background:color-mix(in srgb,var(--bad) 16%,transparent)}.c-bad b{color:var(--bad)}
+.c-na{background:var(--soft);color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin:10px 0}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend .l-ok::before{background:var(--ok)}.legend .l-warn::before{background:var(--warn)}.legend .l-bad::before{background:var(--bad)}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:8px}
+.dc{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--card)}
+.dc:hover{border-color:var(--green)}
+.dc h3{margin:0 0 6px;font-size:20px;color:var(--teal)}
+.dc p{margin:0 0 10px;font-size:15px}
+.dc .who{font-size:13.5px;color:var(--mut)}
+.keys{display:grid;gap:8px;margin:14px 0}
+.kr{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.kr .chip{font:13px "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:3px 8px;display:inline-block}
+.kr.target{background:var(--soft);border-radius:8px;padding:10px}
+@media(max-width:640px){.kr{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;counter-reset:s;margin:14px 0}
+.steps div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);font-size:14.5px}
+.steps div b{display:block;color:var(--teal);margin-bottom:4px}
+.note{border-left:4px solid var(--warm);background:color-mix(in srgb,var(--warm) 9%,transparent);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;max-width:90ch}
+.foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+ul.tight li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mut);flex:none;max-width:45%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo{display:block;fill:var(--green)}
+.code-s{display:block;font:600 12.5px "JetBrains Mono",monospace;color:var(--teal);margin-bottom:6px}
+.brand .logo{width:62px;height:33px}
+.hero .meta .code{font:600 13.5px "JetBrains Mono",monospace;color:var(--lime);margin-right:6px}
+.doc .wrap{counter-reset:h}
+.doc h2[id]{counter-increment:h}
+.doc h2[id]::before{content:counter(h) ". ";color:var(--teal)}
+.cover,.ctrl{display:none}
+.ctrl-web{margin-top:56px;padding-top:8px;border-top:2px solid var(--band)}
+.ctrl-web h2{margin-top:16px}
+.ctrl-web h2::before{content:none!important}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0 20px}
+.meta-grid div{background:var(--card);padding:10px 14px;font-size:14.5px}
+.meta-grid span{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
+.libs td:first-child{font-weight:700;white-space:nowrap}
+.libs td:nth-child(2) code{white-space:nowrap}
+.risks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-top:10px}
+.rk{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.rk h3{margin:6px 0 6px;font-size:17px}
+.rk p{margin:0;font-size:14.5px}
+.rk .apps{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.rk .apps span{font-size:12.5px;font-weight:600;background:var(--soft);border-radius:999px;padding:3px 9px}
+.sev{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;color:#fff;display:inline-block}
+.sev.alta{background:var(--bad)}.sev.media{background:#b97a00}
+.mat{display:grid;gap:8px;margin:12px 0 6px}
+.mr{display:grid;grid-template-columns:110px minmax(0,1fr) 76px;gap:12px;align-items:center;font-size:14.5px}
+.mr b{white-space:nowrap}
+.sb{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.sb i{display:block;height:100%}
+.sb .g{background:var(--ok)}.sb .a{background:#d49a1f}.sb .r{background:var(--bad)}
+.mr .pc{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.ficha{font-size:14px}
+.ficha td:first-child{font-weight:700;white-space:nowrap}
+
+pre{background:#0f2526;color:#e3efec;border:1px solid #0b1c1d;padding:38px 16px 16px}
+pre::before{content:attr(data-label);position:absolute;top:10px;left:16px;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#AEEA94}
+pre code{color:#e3efec}
+pre .cp{background:rgba(255,255,255,.08);color:#e3efec;border-color:rgba(255,255,255,.2)}
+.tk-c{color:#86a6a1;font-style:italic}.tk-k{color:#AEEA94;font-weight:600}.tk-s{color:#f2c879}.tk-n{color:#ff9f80}
+.tk-t{color:#7fd3ff}.tk-f{color:#cdb8ff}.tk-a{color:#ff8fb1}
+.pair>div:has(.lab.bad) pre{border-left:5px solid #f97066}
+.pair>div:has(.lab.good) pre{border-left:5px solid #5fd08c}
+.lab.bad::before{content:"✗  "}.lab.good::before{content:"✓  "}
+.ex{border-left:4px solid var(--green);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;max-width:90ch;font-size:15.5px}
+.ex b{color:var(--teal)}
+.glos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 32px;margin:8px 0 0}
+.glos div{padding:10px 0;border-bottom:1px solid var(--line)}
+.glos dt{font-weight:700;color:var(--teal)}
+.glos dd{margin:2px 0 0;font-size:15px}
+@media print{
+@page{size:A4;margin:21mm 13mm 18mm 13mm;
+@top-left{content:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSIyNiIgdmlld0JveD0iMCAwIDg3OS4yMSA0NjIuMTMiIGZpbGw9IiM1QUE5N0YiPjxyZWN0IHg9IjUxIiB5PSIzMDcuNCIgd2lkdGg9IjEyOC4yNSIgaGVpZ2h0PSIxMjguMjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC04MC45MiA3MDcuNDYpIHJvdGF0ZSgtMTMyLjUyKSI+PC9yZWN0PjxyZWN0IHg9IjEwLjciIHk9IjEyOC4yMyIgd2lkdGg9IjEyOC4yNSIgaGVpZ2h0PSIxMjguMjUiIHJ4PSIxNi41NSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEzMC4zNCAyMTQuODIpIHJvdGF0ZSgtNzQuOTkpIj48L3JlY3Q+PHJlY3QgeD0iMTIyLjI0IiB5PSI1Ljk2IiB3aWR0aD0iMTI4LjI1IiBoZWlnaHQ9IjEyOC4yNSIgcng9IjQyLjgzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTIuNzIgNjcuMTEpIHJvdGF0ZSgtMTkuNzUpIj48L3JlY3Q+PHJlY3QgeD0iMjcyLjk5IiB5PSIxOS45NCIgd2lkdGg9IjEyOC4yNSIgaGVpZ2h0PSIxMjguMjUiIHJ4PSI2NC4xMiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIxLjYxIC0xODguNDYpIHJvdGF0ZSgzNy42NikiPjwvcmVjdD48cG9seWdvbiBwb2ludHM9IjI5MS45NiAyODguODIgMzgzLjUzIDI4OC44MiAzODMuNTMgMjU2LjgyIDI5MS45NiAyNTYuODIgMjkxLjk2IDIzMy40OCAzOTAuOTggMjMzLjQ4IDM5MC45OCAyMDEuNjggMjQxLjA1IDIwMS42OCAyNDEuMDUgMzQzLjc2IDM5Mi43OSAzNDMuNzYgMzkyLjc5IDMxMS41NiAyOTEuOTYgMzExLjU2IDI5MS45NiAyODguODIiPjwvcG9seWdvbj48cGF0aCBkPSJNNTcwLjA5LDI3NS43NGMtNy02LTE1LjA5LTcuNDQtMjQtOC44NSwxMS40Ny0yLjgyLDE3LjkxLTguMjUsMjEuMTMtMTIuMjgsNS44NC03LjQ0LDYtMTYuNSw2LTE5LjcyLDAtOS4wNi0yLjgyLTE1LjA5LTQuODMtMTguMzEtOC40NS0xMy44OS0yNi0xNC45LTQwLjI1LTE0LjlINDA4Ljg5VjM0My43Nkg1MTguMTdjMTguMTEsMCw0MS4wNS0xLjQxLDU0LjEzLTE3LjFhMzcuNjksMzcuNjksMCwwLDAsOC4yNS0yNC43NkM1ODAuNTUsMjkxLjQ0LDU3OC41NCwyODIuNzksNTcwLjA5LDI3NS43NFpNNDYwLjIxLDIzMy42OGg1MC43MWM0LjYzLDAsOS40Ni42LDEyLjA4LDVhMTEsMTEsMCwwLDEsMS42MSw2LDEzLjU4LDEzLjU4LDAsMCwxLTEuNDEsNS42M2MtMy4yMiw1Ljg0LTEwLjY3LDUuNDQtMTUuOSw1LjQ0SDQ2MC4yMVptNjAuMTcsNzcuMDhhMzguMzQsMzguMzQsMCwwLDEtNywuNkg0NTkuODFWMjg2LjYxaDU3LjM1YzMuNDIsMCwxMi44OC4yLDEyLjg4LDExLjY3QzUzMCwzMDQuNzIsNTI2LjgyLDMwOS4zNSw1MjAuMzgsMzEwLjc2WiI+PC9wYXRoPjxyZWN0IHg9IjU5Ny42NyIgeT0iMjAxLjY4IiB3aWR0aD0iNTAuOTIiIGhlaWdodD0iMTQyLjA4Ij48L3JlY3Q+PHBvbHlnb24gcG9pbnRzPSI4MTIgMjAxLjY4IDc3Ni4xNyAyOTQuNDYgNzQwLjM1IDIwMS42OCA2NzIuOTMgMjAxLjY4IDY3Mi45MyAzNDMuNzYgNzIyLjg0IDM0My43NiA3MjIuODQgMjUzLjIgNzU2LjI1IDM0My43NiA3OTUuNDkgMzQzLjc2IDgyOS4xIDI1Mi44IDgyOS4xIDM0My43NiA4NzkuMjEgMzQzLjc2IDg3OS4yMSAyMDEuNjggODEyIDIwMS42OCI+PC9wb2x5Z29uPjwvc3ZnPg==");vertical-align:bottom;padding-bottom:3mm;border-bottom:.6pt solid #cfd8d8}
+@top-right{content:"Lineamientos técnicos de la suite EBIM";font:600 7.5pt "DM Sans",Arial,sans-serif;color:#055658;vertical-align:bottom;padding-bottom:3mm;border-bottom:.6pt solid #cfd8d8}
+@bottom-left{content:"Versión 1.3 · En revisión · Uso interno · Grupo EBIM";font:7.5pt "DM Sans",Arial,sans-serif;color:#667085;vertical-align:top;padding-top:3mm}
+@bottom-right{content:"Página " counter(page) " de " counter(pages);font:7.5pt "DM Sans",Arial,sans-serif;color:#667085;vertical-align:top;padding-top:3mm}}
+@page p-inicio{@top-right{content:"EBIM-ARQ-000 · Panorama técnico de la suite EBIM"}}
+#inicio{page:p-inicio}
+@page p-principios{@top-right{content:"EBIM-ARQ-001 · Principios de arquitectura y gobierno técnico"}}
+#principios{page:p-principios}
+@page p-frontend{@top-right{content:"EBIM-STD-FE-001 · Estándar de desarrollo frontend"}}
+#frontend{page:p-frontend}
+@page p-datos{@top-right{content:"EBIM-STD-DB-001 · Estándar de datos: PostgreSQL y Supabase"}}
+#datos{page:p-datos}
+@page p-java{@top-right{content:"EBIM-STD-BE-001 · Estándar de backend Java"}}
+#java{page:p-java}
+@page cover{margin:0}
+.top,.toc,.cp,.ctrl-web{display:none!important}
+html,body{background:#fff}
+body{font-size:10.5pt}
+.cover{display:block;page:cover;break-after:page;width:210mm;height:296mm;background:#055658;color:#fff;position:relative;overflow:hidden;padding:26mm 22mm}
+.cover .logo{fill:#fff;width:46mm;height:24mm}
+.cover .mark{position:absolute;right:-28mm;bottom:-22mm;width:150mm;height:170mm;fill:#AEEA94;opacity:.13}
+.cover .kind{margin-top:52mm;font:600 11pt "JetBrains Mono",monospace;color:#AEEA94}
+.cover h1{font-size:32pt;line-height:1.08;letter-spacing:-.02em;margin:5mm 0 6mm;max-width:160mm}
+.cover .sub{font-size:13pt;line-height:1.45;color:#d9efe6;max-width:150mm;margin:0}
+.cover dl{position:absolute;left:22mm;right:22mm;bottom:24mm;display:grid;grid-template-columns:repeat(3,1fr);gap:5mm 8mm;margin:0;border-top:1px solid rgba(255,255,255,.35);padding-top:6mm}
+.cover dt{font-size:8.5pt;color:#AEEA94;font-weight:700}
+.cover dd{margin:1mm 0 0;font-size:11pt}
+.ctrl{display:block;break-after:page}
+.ctrl h2{margin:0 0 4mm;font-size:18pt}
+.ctrl h3{font-size:12pt;margin:7mm 0 2mm}
+.ctrl table{font-size:9.5pt}
+.ctrl ol{margin:2mm 0 0;padding-left:7mm;columns:2;column-gap:10mm;font-size:10.5pt}
+.ctrl ol li{margin:1.2mm 0;break-inside:avoid}
+.band{padding:14px 20px}
+.hero{border-radius:10px}
+.hero h1{font-size:24pt}
+.dia svg{min-width:0}
+.dia,.scroll,pre{overflow:visible}
+pre code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:8.5pt}
+.rule,.panel,tr,.gr,.kr,.steps div,.dc,.rk,.mr{break-inside:avoid}
+h2,h3,.lab{break-after:avoid}
+h2{margin-top:26px}
+.heat td,.heat th{padding:3px;font-size:7.5pt}
+.cell{min-width:0;padding:3px 4px}
+.cell b{font-size:7.5pt}
+.ficha td,.ficha th{padding:4px 5px;font-size:8pt}
+.stack td,.stack th{font-size:9pt}
+.libs.stack td,.libs.stack th{font-size:8.5pt;padding:5px 6px}
+.ficha.stack td,.ficha.stack th{font-size:7.8pt;padding:4px 4px}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+pre{padding:26px 10px 10px}pre::before{top:7px;left:10px;font-size:7pt}
+h2[id$="-glos"]{break-before:page;margin-top:0}.glos{grid-template-columns:1fr 1fr;gap:0 8mm}.glos div{break-inside:avoid;padding:5px 0}.glos dd{font-size:9pt}.glos dt{font-size:9.5pt}
+.ex{break-inside:avoid;font-size:9.5pt}
+.view.on+.view.on{break-before:page}
+a{text-decoration:none}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#056769"/></marker>
+<marker id="arm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a9aa3"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d1453b"/></marker>
+<symbol id="ebim-logo" viewBox="0 0 879.21 462.13"><rect x="51" y="307.4" width="128.25" height="128.25" transform="translate(-80.92 707.46) rotate(-132.52)"></rect><rect x="10.7" y="128.23" width="128.25" height="128.25" rx="16.55" transform="translate(-130.34 214.82) rotate(-74.99)"></rect><rect x="122.24" y="5.96" width="128.25" height="128.25" rx="42.83" transform="translate(-12.72 67.11) rotate(-19.75)"></rect><rect x="272.99" y="19.94" width="128.25" height="128.25" rx="64.12" transform="translate(121.61 -188.46) rotate(37.66)"></rect><polygon points="291.96 288.82 383.53 288.82 383.53 256.82 291.96 256.82 291.96 233.48 390.98 233.48 390.98 201.68 241.05 201.68 241.05 343.76 392.79 343.76 392.79 311.56 291.96 311.56 291.96 288.82"></polygon><path d="M570.09,275.74c-7-6-15.09-7.44-24-8.85,11.47-2.82,17.91-8.25,21.13-12.28,5.84-7.44,6-16.5,6-19.72,0-9.06-2.82-15.09-4.83-18.31-8.45-13.89-26-14.9-40.25-14.9H408.89V343.76H518.17c18.11,0,41.05-1.41,54.13-17.1a37.69,37.69,0,0,0,8.25-24.76C580.55,291.44,578.54,282.79,570.09,275.74ZM460.21,233.68h50.71c4.63,0,9.46.6,12.08,5a11,11,0,0,1,1.61,6,13.58,13.58,0,0,1-1.41,5.63c-3.22,5.84-10.67,5.44-15.9,5.44H460.21Zm60.17,77.08a38.34,38.34,0,0,1-7,.6H459.81V286.61h57.35c3.42,0,12.88.2,12.88,11.67C530,304.72,526.82,309.35,520.38,310.76Z"></path><rect x="597.67" y="201.68" width="50.92" height="142.08"></rect><polygon points="812 201.68 776.17 294.46 740.35 201.68 672.93 201.68 672.93 343.76 722.84 343.76 722.84 253.2 756.25 343.76 795.49 343.76 829.1 252.8 829.1 343.76 879.21 343.76 879.21 201.68 812 201.68"></polygon></symbol>
+<symbol id="ebim-iso" viewBox="0 0 410 462"><rect x="51" y="307.4" width="128.25" height="128.25" transform="translate(-80.92 707.46) rotate(-132.52)"></rect><rect x="10.7" y="128.23" width="128.25" height="128.25" rx="16.55" transform="translate(-130.34 214.82) rotate(-74.99)"></rect><rect x="122.24" y="5.96" width="128.25" height="128.25" rx="42.83" transform="translate(-12.72 67.11) rotate(-19.75)"></rect><rect x="272.99" y="19.94" width="128.25" height="128.25" rx="64.12" transform="translate(121.61 -188.46) rotate(37.66)"></rect></symbol>
+</defs>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#inicio" aria-label="Inicio de los lineamientos técnicos EBIM">
+    <svg class="logo" viewBox="0 0 879.21 462.13" role="img" aria-label="EBIM"><use href="#ebim-logo"/></svg>
+    <span>Lineamientos técnicos<small>SUITE EBIM · v1.3</small></span>
+  </a>
+  <nav class="tabs" aria-label="Documentos">
+    <a href="#inicio">Inicio</a><a href="#principios">Principios</a><a href="#frontend">Frontend</a><a href="#datos">Datos</a><a href="#java">Java</a>
+  </nav>
+</header>
+
+<!-- ============================ INICIO ============================ -->
+<main>
+<section class="view" id="inicio">
+  <div class="band hero"><div class="wrap">
+    <h1>Panorama técnico de la suite EBIM</h1>
+    <p class="lede">Las 8 aplicaciones que vendemos, en una sola vista: con qué están hechas, cómo aíslan los datos de cada cliente y qué tan cerca están de los estándares. La regla de base de todo el marco: <b>la base de datos decide quién ve qué</b>; el frontend presenta y el backend orquesta.</p>
+    <p class="meta" data-meta></p>
+    <figure class="panel">
+      <div class="dia">
+      <svg viewBox="0 0 960 400" role="img" aria-label="Mapa de la suite: las 8 aplicaciones comparten un mismo estándar técnico; seis aplicaciones usan Supabase directo, TMS y WMS tienen API Java; todas descansan en PostgreSQL con RLS">
+        <rect x="330" y="16" width="300" height="64" rx="10" class="bxt"/>
+        <text x="480" y="44" text-anchor="middle" class="tb w" style="font-size:18px">Suite EBIM</text>
+        <text x="480" y="66" text-anchor="middle" class="t wm">8 aplicaciones · un mismo estándar</text>
+        <line x1="480" y1="80" x2="480" y2="168" class="ln"/>
+        <text x="468" y="116" text-anchor="end" class="tb">Principios comunes</text>
+        <text x="468" y="134" text-anchor="end" class="tm">seguridad, multi-tenant, Git</text>
+        <text x="492" y="116" class="tb">Estándares por tecnología</text>
+        <text x="492" y="134" class="tm">frontend · datos · Java</text>
+        <line x1="74" y1="168" x2="886" y2="168" class="ln"/>
+        <g id="apps"></g>
+        <path d="M20 298V306H708V298" class="lnm"/>
+        <text x="364" y="328" text-anchor="middle" class="t">Front → Supabase (PostgREST, RPC, Edge Functions)</text>
+        <path d="M716 298V306H940V298" class="lnm"/>
+        <text x="828" y="328" text-anchor="middle" class="t">Front → API Java (Spring Boot)</text>
+        <rect x="20" y="344" width="920" height="44" rx="8" class="sft"/>
+        <text x="480" y="371" text-anchor="middle" class="tt" style="stroke:none">PostgreSQL con RLS: la autoridad de acceso en las 8 aplicaciones</text>
+      </svg>
+      </div>
+      <figcaption>Cómo está hecha la suite. Seis apps llegan a sus datos directo por Supabase y dos por una API Java; en todas, PostgreSQL con RLS decide quién ve qué. El borde naranja marca las dos apps con backend Java.</figcaption>
+    </figure>
+  </div></div>
+
+  <div class="band doc"><div class="wrap prose">
+    <div class="toc" data-toc></div>
+
+    <h2 id="i-docs">Catálogo de documentos</h2>
+    <p class="intro">El marco tiene cinco documentos con código y versión propios. Principios aplica a todos; los estándares por tecnología remiten a él en vez de repetirlo. Cada uno se versiona por separado.</p>
+    <div class="docs" id="doccards"></div>
+
+    <h2 id="i-ficha">Ficha técnica de las 8 aplicaciones</h2>
+    <p class="intro">Stack, base de datos y forma de aislar a cada cliente, tal como están hoy en el código.</p>
+    <div class="scroll"><table class="ficha stack" id="ficha"></table></div>
+
+    <h2 id="i-diag">Diagnóstico por aplicación</h2>
+    <p class="intro">Ocho criterios que salen directamente de los estándares. Lectura automática del código local de cada repositorio (9 de diciembre de 2026, conteos por búsqueda en el código); cada equipo confirma sus cifras antes de planificar.</p>
+    <div class="legend"><span class="l-ok">Cumple</span><span class="l-warn">Parcial o con riesgo</span><span class="l-bad">No cumple</span></div>
+    <div class="scroll"><table class="heat" id="heat"></table></div>
+
+    <div class="ex"><b>Ejemplo de lectura.</b> Cada celda dice arriba el resultado y abajo el dato que lo justifica. En la fila de WMS, <i>RLS como autoridad: No · backend con BYPASSRLS</i> significa que el backend Java se conecta con un usuario que se salta las políticas: el aislamiento entre clientes depende solo de que cada consulta Java recuerde filtrar. Ese dato es el riesgo de severidad alta número 1 y lo corrige la regla J-04. En la fila de GMAO, <i>Tests front: No · 0 pruebas</i> quiere decir que ningún cambio en su interfaz se verifica de forma automática.</div>
+    <h2 id="i-mat">Madurez por aplicación</h2>
+    <p class="intro">Los mismos ocho criterios resumidos: cuántos cumple cada app, cuántos a medias y cuántos no. El porcentaje cuenta un criterio parcial como medio punto; TMS se mide sobre 7 porque no usa Edge Functions.</p>
+    <div class="mat" id="mat"></div>
+
+    <div class="ex"><b>Ejemplo de cálculo.</b> eSupplier cumple 2 criterios, cumple a medias 4 y no cumple 2: (2 + 4 ÷ 2) ÷ 8 = 50&nbsp;%. Un criterio parcial vale medio punto porque ya existe la base, pero todavía hay deuda o riesgo.</div>
+    <h2 id="i-riesgos">Riesgos transversales</h2>
+    <p class="intro">Lo que más expone a la suite hoy, ordenado por severidad. Cada riesgo tiene su regla en el estándar que lo corrige.</p>
+    <div class="risks" id="risks"></div>
+
+    <h2 id="i-fuentes">Fuentes y alcance</h2>
+    <p>Fuente de verdad superior: el contrato de plataforma EBIM v1.15 y los contratos de integración <code>ebim.entitlements/v1</code> y <code>ebim.usage/v1</code>. Si un documento de este marco choca con el contrato, manda el contrato y se emite una nueva versión del documento.</p>
+    <p>El diagnóstico se tomó del código local de cada repositorio el 9 de diciembre de 2026, sin acceso a las bases remotas. Las cifras de RLS cuentan sentencias en migraciones: donde RLS se activa dentro de bucles, el número real puede ser mayor y se confirma con el chequeo de catálogo del estándar de datos.</p>
+    <h2 id="i-glos">Glosario</h2>
+    <p class="intro">Términos que aparecen en este panorama, en orden alfabético.</p>
+    <dl class="glos"><div><dt>Clave de tenant</dt><dd>Columna que dice a qué cliente pertenece una fila: <code>tenant_id</code>, <code>organization_id</code>, <code>company_id</code>, según la app.</dd></div><div><dt>CORS</dt><dd>Regla del navegador que decide qué sitios web pueden llamar a una API. <code>*</code> significa “cualquier sitio”.</dd></div><div><dt>Edge Function</dt><dd>Función de servidor que corre en Supabase (Deno/TypeScript). Se usa para secretos, terceros y webhooks.</dd></div><div><dt>Flyway</dt><dd>Herramienta que aplica migraciones de base de datos en orden desde una app Java.</dd></div><div><dt>Lint</dt><dd>Revisión automática del código que detecta errores y malas prácticas antes de ejecutarlo (ESLint, oxlint).</dd></div><div><dt>Madurez</dt><dd>Porcentaje de criterios cumplidos por una app; un criterio parcial cuenta como medio punto.</dd></div><div><dt>Migración</dt><dd>Archivo SQL versionado que cambia la estructura de la base. Se aplica una vez y en orden.</dd></div><div><dt>Multi-tenant</dt><dd>Una sola instalación atiende a muchos clientes, cada uno con sus datos aislados de los demás.</dd></div><div><dt>Organización y compañía</dt><dd>La organización es el grupo empresarial que contrata; la compañía es cada razón social (RUC) dentro de ella.</dd></div><div><dt>pgTAP</dt><dd>Librería para escribir pruebas automáticas dentro de PostgreSQL.</dd></div><div><dt>PostgREST y RPC</dt><dd>API que Supabase genera sola sobre las tablas (PostgREST) y llamada a una función SQL (RPC).</dd></div><div><dt>RLS</dt><dd><i>Row Level Security</i>. Políticas de PostgreSQL que filtran qué filas ve o modifica cada usuario.</dd></div><div><dt>service_role</dt><dd>Llave de Supabase que ignora RLS. Solo existe en el servidor y para operaciones puntuales.</dd></div><div><dt>Severidad</dt><dd>Alta: puede exponer datos de un cliente a otro o comprometer la seguridad. Media: afecta calidad, costo o confiabilidad.</dd></div><div><dt>Spring Boot</dt><dd>Framework de Java con el que están hechos los backends de TMS y WMS.</dd></div><div><dt>Supabase</dt><dd>Plataforma sobre PostgreSQL con autenticación, API automática, Edge Functions y almacenamiento.</dd></div><div><dt>Tenant</dt><dd>Cliente que contrata una aplicación de la suite.</dd></div><div><dt>TypeScript strict</dt><dd>Modo de TypeScript que obliga a declarar tipos y manejar valores nulos; atrapa errores al compilar.</dd></div><div><dt>verify_jwt</dt><dd>Opción de una Edge Function que exige un usuario autenticado antes de ejecutarla.</dd></div></dl>
+    <div class="ctrl-web"></div>
+  </div></div>
+</section>
+
+<!-- ============================ PRINCIPIOS ============================ -->
+<section class="view" id="principios">
+  <div class="band hero"><div class="wrap">
+    <h1>Principios de arquitectura y gobierno técnico</h1>
+    <p class="lede">Ocho productos, una sola forma de proteger los datos de un cliente: el navegador presenta, el servidor orquesta y PostgreSQL decide. Si una regla de acceso solo vive en el frontend, no existe.</p>
+    <p class="meta" data-meta></p>
+    <p class="meta">Documento base · aplica a eSupplier, eExpenses, eChange, eCommerce, GMAO, TMS, WMS y Comerza</p>
+    <figure class="panel">
+      <div class="dia">
+      <svg viewBox="0 0 940 330" role="img" aria-label="Tres capas: el navegador presenta, el servidor de aplicación orquesta y PostgreSQL decide; ambos caminos al dato pasan por RLS">
+        <rect x="20" y="40" width="230" height="180" rx="12" class="bx"/>
+        <rect x="355" y="40" width="230" height="180" rx="12" class="bx"/>
+        <rect x="690" y="40" width="230" height="180" rx="12" class="bxt"/>
+        <text x="135" y="72" text-anchor="middle" class="tm">Navegador</text>
+        <text x="135" y="112" text-anchor="middle" class="big" style="fill:var(--ink)">Presenta</text>
+        <text x="135" y="146" text-anchor="middle" class="t">React: muestra y guía</text>
+        <text x="135" y="166" text-anchor="middle" class="t">oculta lo no permitido</text>
+        <text x="135" y="186" text-anchor="middle" class="t">nunca decide acceso</text>
+        <text x="470" y="72" text-anchor="middle" class="tm">Servidor de aplicación</text>
+        <text x="470" y="112" text-anchor="middle" class="big" style="fill:var(--ink)">Orquesta</text>
+        <text x="470" y="146" text-anchor="middle" class="t">Edge Function o Java</text>
+        <text x="470" y="166" text-anchor="middle" class="t">valida, integra, transacciona</text>
+        <text x="470" y="186" text-anchor="middle" class="t">usa el JWT del usuario</text>
+        <text x="805" y="72" text-anchor="middle" class="wm nostroke" style="font:400 12px 'DM Sans'">PostgreSQL</text>
+        <text x="805" y="112" text-anchor="middle" class="big w">Decide</text>
+        <text x="805" y="146" text-anchor="middle" class="w nostroke" style="font:500 13px 'DM Sans'">RLS + FORCE en cada tabla</text>
+        <text x="805" y="166" text-anchor="middle" class="w nostroke" style="font:500 13px 'DM Sans'">constraints y triggers</text>
+        <text x="805" y="186" text-anchor="middle" class="w nostroke" style="font:500 13px 'DM Sans'">única fuente de verdad</text>
+        <line x1="252" y1="140" x2="351" y2="140" class="ln" marker-end="url(#ar)"/>
+        <text x="302" y="112" text-anchor="middle" class="tm">JWT del</text>
+        <text x="302" y="127" text-anchor="middle" class="tm">usuario</text>
+        <line x1="587" y1="140" x2="686" y2="140" class="ln" marker-end="url(#ar)"/>
+        <text x="637" y="112" text-anchor="middle" class="tm">rol sin</text>
+        <text x="637" y="127" text-anchor="middle" class="tm">BYPASSRLS</text>
+        <path d="M135 222V280H805V226" class="ln" marker-end="url(#ar)"/>
+        <text x="470" y="305" text-anchor="middle" class="t">o directo por PostgREST / RPC con el mismo JWT: RLS aplica igual</text>
+      </svg>
+      </div>
+      <figcaption>Los dos caminos al dato están permitidos y ambos terminan en RLS. Lo prohibido es saltarse esa última caja: una <code>service_role</code> en el navegador o un backend conectado con un rol que ignora RLS.</figcaption>
+    </figure>
+  </div></div>
+
+  <div class="band doc"><div class="wrap prose">
+    <div class="toc" data-toc></div>
+
+    <h2 id="p-como">Cómo leer y aplicar estas reglas</h2>
+    <p>Cada regla tiene un código, un nivel y la evidencia del código actual que la motiva. Los niveles significan:</p>
+    <ul class="tight">
+      <li><span class="lv o">Obligatorio</span> se exige en revisión de código y, donde se puede, en CI. Incumplirlo bloquea el merge.</li>
+      <li><span class="lv r">Recomendado</span> es el camino por defecto; desviarse requiere una razón escrita en el PR.</li>
+      <li><span class="lv p">Prohibido</span> no se hace, aunque “funcione”. Si hace falta, se pide una excepción.</li>
+    </ul>
+    <p><b>Código existente.</b> Las reglas aplican completas a código nuevo y a todo archivo que se toca. La deuda que ya existe se paga según el plan de adopción de cada documento, no en un solo PR gigante.</p>
+    <p><b>Excepciones.</b> Se piden con un ADR corto (Architecture Decision Record) en <code>docs/adr/</code> del repositorio: contexto, decisión, alternativa descartada, fecha de revisión. Lo aprueba liderazgo técnico. Una excepción sin ADR es un incumplimiento.</p>
+
+    <h2 id="p-gob">Gobierno de los documentos</h2>
+    <p>Los lineamientos son un juego de documentos con código, versión y responsable. Se actualizan por separado y cada cambio queda registrado en su historial.</p>
+    <div class="scroll"><table class="stack" id="govtable"></table></div>
+    <div class="rules">
+      <div class="rule"><span class="id">G-01</span><span class="lv o">Obligatorio</span><div><h4>Versión MAYOR.MENOR</h4><p>Sube la <b>MAYOR</b> (1.x → 2.0) cuando se agrega, elimina o cambia una regla obligatoria o prohibida: los equipos tienen que ajustar código. Sube la <b>MENOR</b> (1.1 → 1.2) cuando se agregan recomendaciones, ejemplos o evidencia, o se corrige redacción.</p></div></div>
+      <div class="rule"><span class="id">G-02</span><span class="lv o">Obligatorio</span><div><h4>Estados del documento</h4><p><b>Borrador</b> → <b>En revisión</b> → <b>Vigente</b> → <b>Reemplazado</b>. Solo un documento Vigente se exige en revisión de código; mientras está En revisión, sus reglas obligatorias se aplican como recomendadas.</p></div></div>
+      <div class="rule"><span class="id">G-03</span><span class="lv o">Obligatorio</span><div><h4>Cambios por pull request</h4><p>La fuente y los PDF viven en el repositorio. Cada cambio entra por PR, con una fila nueva en el historial de versiones y los PDF regenerados con el nombre <code>CÓDIGO_título_vX.Y.pdf</code>. Las versiones anteriores se recuperan desde el historial de Git.</p></div></div>
+      <div class="rule"><span class="id">G-04</span><span class="lv r">Recomendado</span><div><h4>Revisión trimestral</h4><p>Cada documento se revisa al menos una vez por trimestre contra el código real y el contrato de plataforma, aunque no haya cambios: la revisión se registra igual en el historial.</p></div></div>
+    </div>
+
+    <h2 id="p-seg">Seguridad y multi-tenant</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">T-01</span><span class="lv o">Obligatorio</span><div><h4>PostgreSQL es la autoridad de acceso</h4><p>Toda tabla con datos de clientes tiene RLS activada y forzada. El frontend puede ocultar botones, pero cada permiso se vuelve a verificar en la base o en el backend.</p><p class="ev"><b>Hoy:</b> Comerza fuerza RLS en todas sus tablas y TMS usa un rol de ejecución sin privilegios (<code>tms_app</code>). El WMS conecta su backend como <code>postgres</code>, que se salta RLS: el aislamiento depende solo del código Java.</p></div></div>
+      <div class="rule"><span class="id">T-02</span><span class="lv o">Obligatorio</span><div><h4>El tenant sale de la credencial, nunca del cuerpo de la petición</h4><p>La organización y la compañía se obtienen del JWT verificado o de la membresía en la base. Si un endpoint de integración recibe el tenant en el payload, responde 400 (contrato §2.6).</p><p class="ev"><b>Hoy:</b> TMS valida la cabecera de compañía contra las membresías del usuario (<code>CompanyScopeFilter</code>), el patrón a seguir.</p></div></div>
+      <div class="rule"><span class="id">T-03</span><span class="lv p">Prohibido</span><div><h4>Secretos en el navegador o en el repositorio</h4><p>Nada que empiece con <code>VITE_</code> es secreto: Vite lo publica en el bundle. La <code>service_role</code>, tokens de terceros (Factiliza, Culqi, Nubefact) y claves privadas viven solo en los secretos del servidor.</p><p class="ev"><b>Hoy:</b> <code>eSupplier/.env.example</code> aún lista <code>VITE_FACTILIZA_TOKEN</code> aunque el token ya se movió a un proxy en el servidor; el ejemplo desactualizado invita a reintroducirlo.</p></div></div>
+      <div class="rule"><span class="id">T-04</span><span class="lv o">Obligatorio</span><div><h4>Datos de prueba descartables</h4><p>Los fixtures usan correos <code>@ebim.test</code> y datos inventados. Nunca cuentas reales de clientes ni de operadores en DEV o QAS.</p></div></div>
+      <div class="rule"><span class="id">T-05</span><span class="lv o">Obligatorio</span><div><h4>Logs sin datos personales ni secretos</h4><p>Los logs llevan IDs y códigos de error, no correos, RUC de personas naturales, tokens ni cuerpos completos. El uso de IA reporta tokens y costo, nunca prompts ni respuestas.</p></div></div>
+    </div>
+
+    <h3>Ejemplo: de dónde sale el tenant (T-02)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: el tenant viene en el cuerpo</p>
+<pre data-lang="ts"><code>// supabase/functions/create-expense/index.ts
+const { companyId, amount } = await req.json();
+await admin.from('expenses')                  // service_role: ignora RLS
+  .insert({ company_id: companyId, amount });
+// Basta con enviar el companyId de otro cliente para escribir en sus datos.</code></pre></div>
+      <div><p class="lab good">Así sí: el tenant sale de la credencial</p>
+<pre data-lang="ts"><code>// supabase/functions/create-expense/index.ts
+const auth = await requireUser(req);          // JWT con firma verificada
+const { amount } = await req.json();          // el cuerpo no trae tenant
+const companyId = auth.activeCompanyId;       // validado contra sus membresías
+await auth.db.from('expenses')                // cliente con el JWT del usuario
+  .insert({ company_id: companyId, amount }); // RLS lo vuelve a verificar</code></pre></div>
+    </div>
+    <h3>Ejemplo: secretos (T-03)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: un token privado con prefijo VITE_</p>
+<pre data-lang="bash"><code># .env del frontend
+VITE_SUPABASE_URL=https://xyz.supabase.co
+VITE_FACTILIZA_TOKEN=eyJhbGciOi...   # Vite lo copia al bundle: cualquiera lo lee</code></pre></div>
+      <div><p class="lab good">Así sí: en el navegador solo lo público</p>
+<pre data-lang="bash"><code># .env del frontend: solo valores públicos
+VITE_SUPABASE_URL=https://xyz.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJ...        # pública por diseño: RLS protege los datos
+
+# El token vive como secreto del servidor y lo usa una Edge Function
+FACTILIZA_TOKEN=...                  # supabase/functions/.env, fuera de Git</code></pre></div>
+    </div>
+    <h2 id="p-ma">Plan contratado y uso: comercial no es acceso operativo</h2>
+    <p>El plan de cada tenant (capacidades, límites y estado) llega a la app desde EBIM y define <i>qué tiene contratado</i>; cada app decide <i>quién puede hacer qué</i> dentro de lo contratado. Son dos contratos versionados e inmutables que cada app copia y fija por checksum.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Contrato</th><th>Dirección</th><th>Qué hace la app</th><th>Regla de oro</th></tr></thead>
+      <tbody>
+        <tr><td><code>ebim.entitlements/v1</code></td><td>EBIM → app</td><td>Recibe <code>PUT /tenants/{id}/entitlements</code>, valida JWT M2M, checksum y versión; aplica el snapshot completo en una transacción.</td><td><code>appActive=false</code> bloquea el acceso operativo pero <b>no borra datos</b>. Una capacidad ausente se deniega; un límite ausente nunca significa ilimitado.</td></tr>
+        <tr><td><code>ebim.usage/v1</code></td><td>app → EBIM</td><td>Escribe cada acción medida en un outbox local, en la misma transacción; un worker envía lotes firmados ES256.</td><td>La app nunca depende de ese envío para atender al usuario: si la recepción está caída, el outbox acumula. Nunca se factura desde la app.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="rules">
+      <div class="rule"><span class="id">T-06</span><span class="lv o">Obligatorio</span><div><h4>Los contratos no se editan, se versionan</h4><p>Una corrección es <code>v1.1</code> aditiva en un directorio nuevo. El receptor pasa los vectores de prueba (<code>jcs-vectors.json</code>) en TypeScript, Java o SQL según su stack.</p></div></div>
+      <div class="rule"><span class="id">T-07</span><span class="lv o">Obligatorio</span><div><h4>Las apps leen el catálogo, no lo definen</h4><p>Planes, add-ons y límites llegan en el snapshot de entitlements. Una app no crea su propia tabla de precios ni decide por su cuenta qué incluye un plan.</p></div></div>
+      <div class="rule"><span class="id">T-08</span><span class="lv o">Obligatorio</span><div><h4>Ninguna promesa contractual depende solo de IA</h4><p>Si una salida de IA afecta un SLA, una prioridad o un monto, lleva confianza declarada y umbral de revisión humana (contrato §2.6, lección 2).</p></div></div>
+    </div>
+
+    <h3>Ejemplo: cómo responde la app al plan contratado</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Situación</th><th>Qué hace la app</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td>La capacidad está en el plan</td><td>Habilita la función</td><td>Con <code>ai.assistant</code>, eChange muestra el asistente de redacción</td></tr>
+        <tr><td>La capacidad no está</td><td>La oculta en la interfaz y el servidor la rechaza</td><td>La RPC responde <code>CAPABILITY_NOT_IN_PLAN</code> aunque alguien la llame a mano</td></tr>
+        <tr><td>Se alcanzó un límite</td><td>No deja crear más y explica por qué</td><td>50 usuarios de 50: “Tu plan permite 50 usuarios”</td></tr>
+        <tr><td>El límite no viene en el snapshot</td><td>Lo trata como cero, nunca como ilimitado</td><td>Sin <code>users.seats</code>, no se puede invitar a nadie</td></tr>
+        <tr><td><code>appActive = false</code></td><td>Pantalla de suspensión; deja salir y exportar</td><td>Los datos quedan intactos y vuelven al reactivar</td></tr>
+      </tbody>
+    </table></div>
+    <h2 id="p-git">Git, ambientes y despliegue</h2>
+    <figure class="panel" style="margin-top:12px">
+      <div class="dia">
+      <svg viewBox="0 0 960 210" role="img" aria-label="Flujo de ramas: feature a dev con PR y CI verde, dev a qas con merge controlado, qas a main con aprobación humana">
+        <g id="gitflow"></g>
+        <text x="480" y="196" text-anchor="middle" class="tr">Prohibido: force push · reescribir historia · push directo a main</text>
+      </svg>
+      </div>
+      <figcaption>Cada flecha es una compuerta. A producción solo se llega con aprobación humana explícita, por cada lote.</figcaption>
+    </figure>
+    <div class="rules">
+      <div class="rule"><span class="id">T-09</span><span class="lv o">Obligatorio</span><div><h4>Una rama por cambio, PR siempre</h4><p>Ramas <code>feature/&lt;tema&gt;</code> o <code>fix/&lt;tema&gt;</code> desde <code>dev</code>. Commits convencionales en español: <code>feat(cotizador): …</code>, <code>fix(rls): …</code>. Un PR con CI en verde y una revisión aprobada.</p></div></div>
+      <div class="rule"><span class="id">T-10</span><span class="lv o">Obligatorio</span><div><h4>CI mínimo en toda app</h4><p>Typecheck, lint, pruebas unitarias, chequeo de nombres de migración y escaneo de secretos. Si falla, no hay merge.</p></div></div>
+      <div class="rule"><span class="id">T-11</span><span class="lv o">Obligatorio</span><div><h4>Cuatro ambientes con nombre fijo</h4><p><code>DEV</code>, <code>QAS</code>, <code>DEMO</code>, <code>PRD</code>, el mismo valor que viaja en los contratos de integración. Nunca se apunta DEV a una base de producción ni se hace reset o link contra Supabase remoto desde una máquina.</p></div></div>
+    </div>
+
+    <h3>Ejemplo: ramas y commits (T-09)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no</p>
+<pre data-lang="bash"><code>git commit -m "cambios"
+git commit -m "fix"
+git commit -m "Update WorkOrdersPage.tsx"
+git push --force origin dev          # reescribe el trabajo de otros</code></pre></div>
+      <div><p class="lab good">Así sí</p>
+<pre data-lang="bash"><code>git switch -c feature/ordenes-filtro-estado dev
+git commit -m "feat(ordenes): filtro por estado en el listado"
+git commit -m "fix(rls): la política de órdenes usa my_company_ids()"
+git commit -m "test(ordenes): aislamiento entre dos compañías"
+git push -u origin feature/ordenes-filtro-estado   # y PR hacia dev</code></pre></div>
+    </div>
+    <h2 id="p-obs">Observabilidad y errores</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">T-12</span><span class="lv o">Obligatorio</span><div><h4>Un correlation id de punta a punta</h4><p>Cada petición lleva <code>X-Correlation-Id</code>; el frontend lo genera si no existe, el backend lo pone en el contexto de logs y lo reenvía en cada integración saliente.</p></div></div>
+      <div class="rule"><span class="id">T-13</span><span class="lv r">Recomendado</span><div><h4>Errores con código estable</h4><p>Toda respuesta de error trae un código en mayúsculas (<code>RATE_CARD_NOT_FOUND</code>, <code>ADMIN_EMAIL_REQUERIDO</code>) y un mensaje en español. El frontend traduce por código, nunca por el texto.</p></div></div>
+      <div class="rule"><span class="id">T-14</span><span class="lv r">Recomendado</span><div><h4>Idioma</h4><p>Interfaz, mensajes y documentación en español. Identificadores de código y de base de datos en inglés y en <code>snake_case</code> o <code>camelCase</code> según el lenguaje, para no mezclar dentro de un mismo nombre.</p></div></div>
+    </div>
+
+    <h3>Ejemplo: errores con código estable (T-13)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: el texto técnico llega al usuario</p>
+<pre data-lang="json"><code>HTTP 500
+{ "error": "duplicate key value violates unique constraint \"purchase_orders_code_key\"" }
+// el frontend busca "duplicate" en el texto para decidir qué mostrar</code></pre></div>
+      <div><p class="lab good">Así sí: código, título en español y correlation id</p>
+<pre data-lang="json"><code>HTTP 409
+{
+  "code": "PURCHASE_ORDER_CODE_TAKEN",
+  "title": "Ya existe una orden con ese código",
+  "correlationId": "7f3c2a9e-4b1d-4c47-9a0e-2d8f6b1e5c30"
+}
+// messages.es.ts traduce por code; el detalle técnico queda en el log</code></pre></div>
+    </div>
+    <h3>Ejemplo: correlation id desde el frontend (T-12)</h3>
+<pre data-lang="ts"><code>// shared/lib/http.ts
+export async function apiFetch(path: string, init: RequestInit = {}) {
+  const headers = new Headers(init.headers);
+  if (!headers.has('X-Correlation-Id')) {
+    headers.set('X-Correlation-Id', crypto.randomUUID());   // uno por acción del usuario
+  }
+  const res = await fetch(path, { ...init, headers });
+  if (!res.ok) throw await toAppError(res);                 // conserva code y correlationId
+  return res;
+}
+// Soporte busca ese id en los logs del frontend, la Edge Function o el backend Java.</code></pre>
+    <h2 id="p-dod">Definición de terminado</h2>
+    <p>Un cambio está terminado cuando:</p>
+    <ul class="tight">
+      <li>CI está en verde: typecheck, lint, pruebas, migraciones, secretos.</li>
+      <li>Si toca datos: hay prueba de aislamiento entre dos tenants (uno no ve ni escribe lo del otro).</li>
+      <li>Si toca la interfaz: estados de carga, vacío y error existen y están en español.</li>
+      <li>Si toca permisos o planes: la regla está en la base o el backend, no solo en el componente.</li>
+      <li>Si cambia un contrato o un comportamiento de integración: hay una nueva versión o un ADR.</li>
+      <li>Probado en QAS antes de pedir el pase a producción.</li>
+    </ul>
+    <p class="foot">Origen de las reglas: contrato de plataforma EBIM v1.15 (§2.6, §3.2, §8, §13, §14), convenciones de arquitectura EBIM y lectura del código de las 8 apps.</p>
+    <h2 id="p-glos">Glosario</h2>
+    <p class="intro">Términos que aparecen en las reglas transversales, en orden alfabético.</p>
+    <dl class="glos"><div><dt>ADR</dt><dd><i>Architecture Decision Record</i>. Documento corto que registra una decisión técnica: contexto, decisión, alternativa descartada y fecha de revisión.</dd></div><div><dt>appActive</dt><dd>Indicador del plan que dice si la app está habilitada para el tenant. En <code>false</code>, la app se suspende sin borrar datos.</dd></div><div><dt>Capacidad</dt><dd>Función que el plan incluye o no (por ejemplo <code>ai.assistant</code>). Si no viene en el plan, se niega.</dd></div><div><dt>Checksum</dt><dd>Huella de un archivo o mensaje que permite comprobar que no cambió.</dd></div><div><dt>CI</dt><dd>Integración continua: pipeline que compila, revisa y prueba cada cambio antes del merge.</dd></div><div><dt>Commit convencional</dt><dd>Mensaje de commit con el formato <code>tipo(alcance): descripción</code>, por ejemplo <code>fix(rls): …</code>.</dd></div><div><dt>Correlation id</dt><dd>Identificador único de una acción que viaja en la cabecera <code>X-Correlation-Id</code> y permite seguirla en todos los logs.</dd></div><div><dt>DEV, QAS, DEMO, PRD</dt><dd>Ambientes de desarrollo, pruebas de calidad, demostración y producción.</dd></div><div><dt>Entitlements</dt><dd>Snapshot del plan contratado por un tenant: capacidades, límites y si la app está activa. La app lo aplica completo.</dd></div><div><dt>Fixture</dt><dd>Datos de prueba preparados para una prueba automática.</dd></div><div><dt>Idempotencia</dt><dd>Propiedad de una operación que, repetida, deja el mismo resultado. Evita cobros o registros duplicados en reintentos.</dd></div><div><dt>JWT</dt><dd>Token firmado que identifica al usuario. Su firma se verifica antes de confiar en lo que dice.</dd></div><div><dt>Límite</dt><dd>Tope numérico del plan (usuarios, documentos, transacciones). Si no viene, se trata como cero.</dd></div><div><dt>M2M</dt><dd>Comunicación entre servidores, sin un usuario de por medio, con credenciales propias.</dd></div><div><dt>Outbox</dt><dd>Tabla donde se guarda un evento en la misma transacción que el cambio; un proceso aparte lo envía después.</dd></div><div><dt>PR</dt><dd><i>Pull request</i>. Solicitud para integrar una rama, con revisión y CI en verde.</dd></div><div><dt>Smoke test</dt><dd>Prueba rápida de que lo esencial funciona después de un despliegue.</dd></div><div><dt>Variable VITE_</dt><dd>Variable de entorno que Vite copia al código del navegador. Por eso nunca puede ser secreta.</dd></div></dl>
+    <div class="ctrl-web"></div>
+  </div></div>
+</section>
+
+<!-- ============================ FRONTEND ============================ -->
+<section class="view" id="frontend">
+  <div class="band hero"><div class="wrap">
+    <h1>Estándar de desarrollo frontend</h1>
+    <p class="lede">Un componente nunca toca la base de datos: pinta y llama hooks. Los datos pasan por un único módulo por feature, con tipos generados del esquema. eCommerce ya trabaja así y es la referencia de la suite.</p>
+    <p class="meta" data-meta></p>
+    <p class="meta">Stack objetivo: React 19 · Vite 8 · TypeScript strict · React Router 7 · MUI 9 + MUI X · TanStack Query 5 · React Hook Form + zod · Vitest + Playwright</p>
+    <figure class="panel">
+      <div class="dia">
+      <svg viewBox="0 0 960 230" role="img" aria-label="Flujo de datos del frontend: componente, hook, módulo api, cliente tipado, servidor con RLS; el acceso directo desde un componente está prohibido">
+        <g id="feflow"></g>
+        <path d="M100 90C100 30 860 30 860 88" class="no" marker-end="url(#arr)"/>
+        <text x="480" y="36" text-anchor="middle" class="tr">supabase.from() dentro de un .tsx: prohibido</text>
+      </svg>
+      </div>
+      <figcaption>Cada capa tiene un solo trabajo. Si mañana una tabla cambia o pasa a una API Java, se toca el módulo <code>api</code> y ningún componente.</figcaption>
+    </figure>
+  </div></div>
+
+  <div class="band doc"><div class="wrap prose">
+    <div class="toc" data-toc></div>
+
+    <h2 id="f-stack">Stack objetivo y dónde está cada app</h2>
+    <p class="intro">Hay dos generaciones conviviendo. Las apps nuevas ya están en la objetivo; las demás suben cuando se toque cada área, empezando por TypeScript strict y lint, que no cambian la interfaz.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Tema</th><th>Estándar</th><th>Hoy en la suite</th></tr></thead>
+      <tbody>
+        <tr><td>Framework</td><td>React 19 + Vite 8</td><td>React 19: eChange, GMAO, TMS. React 18: eSupplier, eExpenses, eCommerce, WMS, Comerza</td></tr>
+        <tr><td>Lenguaje</td><td>TypeScript con <code>strict</code> y <code>noUncheckedIndexedAccess</code></td><td>Strict apagado en eSupplier (≈1.474 <code>any</code>), eChange, GMAO y TMS</td></tr>
+        <tr><td>Rutas</td><td>React Router 7</td><td>RR6, RR7 o ninguno (eExpenses y Comerza navegan con estado propio)</td></tr>
+        <tr><td>UI</td><td>MUI 9 + MUI X (Data Grid, Charts, Date Pickers) con el tema EBIM</td><td>MUI 6 o 9; Comerza usa CSS propio (aceptado como excepción del POS, pero con tokens EBIM)</td></tr>
+        <tr><td>Estado del servidor</td><td>TanStack Query 5</td><td>eChange y GMAO no lo usan; eSupplier lo mezcla con Zustand</td></tr>
+        <tr><td>Estado del cliente</td><td>Zustand, solo para estado de interfaz</td><td>Bien usado en WMS y Comerza</td></tr>
+        <tr><td>Formularios</td><td>React Hook Form + zod</td><td>eSupplier mezcla Formik y RHF; varias apps sin librería</td></tr>
+        <tr><td>Textos</td><td>Archivo de mensajes por feature; <code>react-i18next</code> en código nuevo</td><td>i18next en eSupplier, 4 sistemas propios, 3 apps sin mecanismo</td></tr>
+        <tr><td>Lint</td><td>ESLint 9 (flat config) con typescript-eslint y react-hooks; oxlint permitido como pasada rápida</td><td>WMS y Comerza sin linter; eSupplier y eExpenses con script pero sin configuración</td></tr>
+        <tr><td>Pruebas</td><td>Vitest + Testing Library; Playwright para flujos críticos</td><td>De 0 (GMAO) a 471 (eCommerce)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="f-libs">Librerías aprobadas</h2>
+    <p class="intro">Una librería por necesidad, la misma en las 8 apps. Para agregar una que no está aquí, se pide en un PR a este documento (regla G-03). Las versiones indican la línea mayor; dentro de ella se usa la última estable.</p>
+    <div class="scroll"><table class="libs stack">
+      <thead><tr><th>Necesidad</th><th>Estándar</th><th>Para qué y cómo</th><th>En apps actuales / no usar</th></tr></thead>
+      <tbody>
+        <tr><td>Build</td><td><code>vite</code> 8 + <code>@vitejs/plugin-react</code></td><td>Servidor de desarrollo y build. El plugin SWC también se acepta.</td><td>Vite 5 y 6 en apps React 18: suben junto con React 19</td></tr>
+        <tr><td>Componentes</td><td><code>@mui/material</code> 9 + <code>@emotion/react</code> / <code>styled</code></td><td>Toda la interfaz, con el tema EBIM de abajo. Estilos con <code>sx</code> o <code>styled</code>, no con <code>style={{}}</code>.</td><td>No usar Tailwind, Bootstrap ni styled-components en las apps de la suite</td></tr>
+        <tr><td>Iconos</td><td><code>@mui/icons-material</code> 9</td><td>Una sola familia de iconos por app.</td><td>Phosphor se mantiene en eSupplier, WMS y Comerza; no se agrega lucide en código nuevo</td></tr>
+        <tr><td>Tablas y listados</td><td><code>@mui/x-data-grid</code> 9 (MIT)</td><td>Listados con orden, paginación del servidor y buscador general. Las versiones Pro o Premium requieren licencia aprobada.</td><td>Ya en eSupplier y WMS (v7)</td></tr>
+        <tr><td>Gráficos</td><td><code>@mui/x-charts</code> 9</td><td>Tableros y KPIs; hereda el tema y el modo oscuro. Colores de la paleta de datos EBIM.</td><td>Recharts sigue en eSupplier, eChange, GMAO y TMS hasta que se rehaga cada pantalla; no se agrega en código nuevo. No usar Chart.js ni ECharts</td></tr>
+        <tr><td>Fechas</td><td><code>@mui/x-date-pickers</code> 9 + <code>dayjs</code></td><td>Selectores con <code>AdapterDayjs</code> y locale <code>es</code>; zona horaria del tenant.</td><td>No usar moment ni mezclar date-fns</td></tr>
+        <tr><td>Rutas</td><td><code>react-router</code> 7</td><td>Rutas con carga diferida por feature y <code>/t/:slug</code> para el tenant.</td><td>RR6 en eSupplier, eCommerce y WMS; eExpenses y Comerza sin router</td></tr>
+        <tr><td>Estado del servidor</td><td><code>@tanstack/react-query</code> 5</td><td>Todo dato que viene del servidor (regla F-04).</td><td>—</td></tr>
+        <tr><td>Estado del cliente</td><td><code>zustand</code> 5</td><td>Solo estado de interfaz: filtros, panel abierto, tenant de la sesión.</td><td>No guardar datos del servidor</td></tr>
+        <tr><td>Formularios</td><td><code>react-hook-form</code> 7 + <code>zod</code> + <code>@hookform/resolvers</code></td><td>Formularios y validación con el mismo esquema que usa el módulo api.</td><td>Formik y yup en eSupplier: no en código nuevo</td></tr>
+        <tr><td>Datos</td><td><code>@supabase/supabase-js</code> 2 · <code>openapi-fetch</code> + <code>openapi-typescript</code></td><td>Cliente tipado de Supabase; cliente generado desde OpenAPI para las APIs Java.</td><td>No agregar axios en código nuevo</td></tr>
+        <tr><td>Avisos</td><td><code>notistack</code> 3</td><td>Mensajes de éxito y error con un solo proveedor.</td><td>—</td></tr>
+        <tr><td>Texto enriquecido</td><td><code>@tiptap/react</code> 3</td><td>Editores de descripciones, plantillas y correos.</td><td>Ya en eChange y eCommerce</td></tr>
+        <tr><td>Arrastrar y soltar</td><td><code>@dnd-kit/core</code></td><td>Tableros kanban y reordenamiento.</td><td>—</td></tr>
+        <tr><td>Excel</td><td><code>exceljs</code></td><td>Importar y exportar hojas con formato.</td><td><code>xlsx</code> 0.18.5 de npm (eExpenses, GMAO) tiene vulnerabilidades sin parche en npm: reemplazar</td></tr>
+        <tr><td>PDF en el navegador</td><td><code>jspdf</code> + <code>jspdf-autotable</code></td><td>Reportes y constancias simples. Los documentos fiscales se generan en el servidor.</td><td>—</td></tr>
+        <tr><td>Textos e idioma</td><td><code>i18next</code> + <code>react-i18next</code></td><td>Mensajes por feature en <code>messages.es.ts</code>; español por defecto.</td><td>Los sistemas propios actuales siguen hasta que se migre cada app</td></tr>
+        <tr><td>Offline</td><td><code>vite-plugin-pwa</code> + <code>dexie</code></td><td>Solo apps que operan sin conexión (POS, radiofrecuencia de almacén).</td><td>Comerza y WMS</td></tr>
+        <tr><td>Monitoreo</td><td><code>@sentry/react</code></td><td>Errores de cliente con el correlation id y sin datos personales.</td><td>Hoy solo en ebim-operaciones</td></tr>
+        <tr><td>Pruebas</td><td><code>vitest</code> · <code>@testing-library/react</code> + <code>user-event</code> · <code>msw</code> · <code>@playwright/test</code> · <code>vitest-axe</code></td><td>Unitarias, componentes, simulación de API, extremo a extremo y accesibilidad.</td><td>vitest-axe ya en TMS</td></tr>
+        <tr><td>Calidad</td><td><code>eslint</code> 9 + <code>typescript-eslint</code> + <code>eslint-plugin-react-hooks</code> · <code>prettier</code></td><td>Lint y formato en CI. <code>oxlint</code> se acepta como pasada rápida previa.</td><td>WMS y Comerza sin linter</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Tema MUI EBIM</h3>
+    <p>Un solo archivo de tema por app, con los colores y la tipografía de la marca. El acento lo sobreescribe el tenant en tiempo de ejecución (regla F-12).</p>
+<pre><code>// src/app/theme.ts
+import { createTheme } from '@mui/material/styles';
+import type {} from '@mui/x-data-grid/themeAugmentation';
+
+export const createEbimTheme = (mode: 'light' | 'dark', tenantAccent?: string) =&gt;
+  createTheme({
+    cssVariables: true,
+    palette: {
+      mode,
+      primary:   { main: tenantAccent ?? '#056769', dark: '#055658' },   // teal EBIM: texto y acciones
+      secondary: { main: '#5AA97F' },                                      // verde EBIM: rellenos
+      success: { main: '#177a47' }, warning: { main: '#935a00' }, error: { main: '#b42318' },
+      background: mode === 'light' ? { default: '#f4f6f8', paper: '#ffffff' }
+                                   : { default: '#0b1215', paper: '#111b1f' },
+    },
+    typography: { fontFamily: '"DM Sans", system-ui, sans-serif', button: { textTransform: 'none', fontWeight: 600 } },
+    shape: { borderRadius: 10 },
+    components: {
+      MuiButton: { defaultProps: { disableElevation: true } },
+      MuiTextField: { defaultProps: { size: 'small', fullWidth: true } },
+      MuiDataGrid: { defaultProps: { density: 'compact', disableRowSelectionOnClick: true } },
+    },
+  });</code></pre>
+
+    <h2 id="f-estr">Estructura: por feature, no por tipo de archivo</h2>
+    <p>Todo lo de una funcionalidad vive junto. Cambiar “órdenes de trabajo” no debería obligar a recorrer <code>pages/</code>, <code>components/</code>, <code>services/</code> y <code>stores/</code>.</p>
+<pre><code>src/
+├── app/                    router, providers, tema MUI con tokens EBIM
+├── features/
+│   └── work-orders/
+│       ├── api/            workOrders.ts   ← único lugar que habla con Supabase o la API Java
+│       ├── hooks/          useWorkOrders.ts, useApproveWorkOrder.ts
+│       ├── components/     WorkOrderTable.tsx, WorkOrderDrawer.tsx
+│       ├── pages/          WorkOrdersPage.tsx
+│       ├── model/          schemas zod, tipos de dominio, mapeos
+│       └── messages.es.ts  textos de la feature
+└── shared/
+    ├── lib/                supabase.ts, database.types.ts, money.ts, dates.ts, errors.ts
+    ├── ui/                 componentes EBIM reutilizables (SectionTabs, EmptyState…)
+    ├── auth/               sesión, TenantProvider, useCan()
+    └── entitlements/       useEntitlement(), pantalla de suspensión</code></pre>
+
+    <h2 id="f-datos">Acceso a datos</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">F-01</span><span class="lv p">Prohibido</span><div><h4>Consultas en componentes</h4><p><code>supabase.from()</code>, <code>.rpc()</code>, <code>functions.invoke()</code> y <code>fetch</code> solo existen en <code>features/*/api</code>. Se hace cumplir con una regla de ESLint y una prueba de arquitectura.</p><p class="ev"><b>Hoy:</b> GMAO consulta desde 19 archivos <code>.tsx</code> (p. ej. <code>pages/WorkOrdersPage.tsx</code>); eExpenses desde 56 pantallas. eCommerce lo resuelve con <code>features/*/api</code> y <code>src/architecture.test.ts</code>; Comerza con un <code>repository.ts</code> por feature.</p></div></div>
+      <div class="rule"><span class="id">F-02</span><span class="lv o">Obligatorio</span><div><h4>Tipos generados, nunca escritos a mano</h4><p>Apps sobre Supabase: <code>supabase gen types</code> a <code>shared/lib/database.types.ts</code> con un script <code>db:types</code>, y CI falla si el archivo quedó desactualizado. Apps con API Java: cliente generado desde el OpenAPI del backend (por ejemplo con <code>openapi-typescript</code>).</p><p class="ev"><b>Hoy:</b> solo eCommerce y eExpenses generan tipos. WMS mantiene 7.860 líneas de tipos a mano en <code>admin/lib/types.ts</code>.</p></div></div>
+      <div class="rule"><span class="id">F-03</span><span class="lv o">Obligatorio</span><div><h4>Un módulo api por feature, no un archivo gigante</h4><p>Si un módulo pasa de ~400 líneas, se parte por subdominio.</p><p class="ev"><b>Hoy:</b> <code>eChange/web/src/lib/api.ts</code> tiene 9.050 líneas para toda la app.</p></div></div>
+      <div class="rule"><span class="id">F-04</span><span class="lv o">Obligatorio</span><div><h4>TanStack Query para todo lo que viene del servidor</h4><p>Las claves de consulta salen de una fábrica por feature y siempre incluyen la compañía activa. Después de una mutación se invalida la clave, no se edita el caché a mano salvo en actualizaciones optimistas justificadas. Los datos del servidor no se copian a Zustand.</p></div></div>
+    </div>
+    <div class="pair">
+      <div><p class="lab bad">Así no (patrón actual en GMAO)</p>
+<pre><code>// pages/WorkOrdersPage.tsx
+useEffect(() =&gt; {
+  supabase.from('work_orders')
+    .select('*')
+    .eq('tenant_id', tenantId)
+    .then(({ data }) =&gt; setRows(data ?? []));
+}, [tenantId]);</code></pre></div>
+      <div><p class="lab good">Así sí</p>
+<pre><code>// features/work-orders/api/workOrders.ts
+export async function listWorkOrders(companyId: string) {
+  const { data, error } = await supabase
+    .from('work_orders')
+    .select('id, code, status, due_at, asset:assets(id, name)')
+    .eq('company_id', companyId) // filtro de UX: RLS es la autoridad
+    .order('due_at');
+  if (error) throw toAppError(error);
+  return data;
+}
+
+// features/work-orders/hooks/useWorkOrders.ts
+export const woKeys = {
+  list: (companyId: string) =&gt; ['work-orders', companyId] as const,
+};
+export const useWorkOrders = (companyId: string) =&gt;
+  useQuery({ queryKey: woKeys.list(companyId),
+             queryFn: () =&gt; listWorkOrders(companyId) });</code></pre></div>
+    </div>
+    <p>La regla que lo hace cumplir, en <code>eslint.config.js</code>:</p>
+<pre><code>{
+  files: ['src/**/*.tsx'],
+  rules: {
+    'no-restricted-imports': ['error', {
+      paths: [{ name: '@/shared/lib/supabase',
+                message: 'Los componentes no acceden a datos: usa features/&lt;x&gt;/api.' }],
+      patterns: [{ group: ['@supabase/supabase-js'],
+                   message: 'Solo shared/lib/supabase.ts crea el cliente.' }],
+    }],
+  },
+}</code></pre>
+
+    <h2 id="f-seg">Tenant, permisos y planes en la interfaz</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">F-05</span><span class="lv o">Obligatorio</span><div><h4>El tenant se resuelve una vez</h4><p>Un <code>TenantProvider</code> lo resuelve desde la URL (<code>/t/:slug</code>) o la membresía y lo expone por contexto. No se guarda como autoridad en <code>localStorage</code>; la compañía activa puede recordarse como preferencia, pero la base vuelve a validarla.</p><p class="ev"><b>Referencia:</b> <code>WMS-by-EBIM/src/stores/tenantStore.ts</code> resuelve desde la URL y a propósito no lo persiste.</p></div></div>
+      <div class="rule"><span class="id">F-06</span><span class="lv o">Obligatorio</span><div><h4>Los permisos en la interfaz son experiencia, no seguridad</h4><p>Un hook <code>useCan('purchase_orders.approve')</code> decide qué se muestra, con los permisos que entrega el servidor. La misma regla existe en RLS, en una RPC o en el backend; un PR que agrega un permiso en la interfaz sin su par en el servidor no se aprueba.</p><p class="ev"><b>Hoy:</b> hay chequeos de rol en decenas de componentes (eCommerce 57 archivos, TMS 48, Comerza 29). GMAO debe contrastar <code>lib/permissions.ts</code> contra sus políticas.</p></div></div>
+      <div class="rule"><span class="id">F-07</span><span class="lv o">Obligatorio</span><div><h4>Planes y suspensión desde los entitlements</h4><p><code>useEntitlement('capability_code')</code> lee el snapshot aplicado. Con <code>appActive=false</code> la app muestra una pantalla de suspensión y deja salir o exportar, sin borrar nada.</p><p class="ev"><b>Referencia:</b> <code>TenantSuspendedBanner.tsx</code> en TMS.</p></div></div>
+    </div>
+
+    <h3>Ejemplo: permisos en la interfaz y en el servidor (F-06)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: el permiso solo existe en el botón</p>
+<pre data-lang="ts"><code>{user.role === 'admin' &amp;&amp; (
+  &lt;Button onClick={() =&gt; supabase.from('purchase_orders')
+      .update({ status: 'approved' }).eq('id', id)}&gt;
+    Aprobar
+  &lt;/Button&gt;
+)}
+// Desde la consola del navegador cualquiera puede ejecutar ese update.</code></pre></div>
+      <div><p class="lab good">Así sí: la interfaz guía, el servidor decide</p>
+<pre data-lang="ts"><code>const can = useCan();
+const approve = useApprovePurchaseOrder();   // llama a la RPC
+
+{can('purchase_orders.approve') &amp;&amp; (
+  &lt;Button onClick={() =&gt; approve.mutate(id)}&gt;Aprobar&lt;/Button&gt;
+)}
+// La RPC approve_purchase_order() vuelve a validar
+// has_permission(company, 'purchase_orders.approve').</code></pre></div>
+    </div>
+    <h3>Ejemplo: funciones y límites del plan (F-07)</h3>
+<pre data-lang="ts"><code>const ai = useEntitlement('ai.assistant');      // { enabled, limit, used }
+const seats = useEntitlement('users.seats');
+
+if (!ai.enabled) return &lt;UpgradeHint feature="Asistente IA" /&gt;;
+
+&lt;Button disabled={seats.used &gt;= (seats.limit ?? 0)}&gt;   {/* límite ausente = 0 */}
+  Invitar usuario
+&lt;/Button&gt;</code></pre>
+    <h2 id="f-calidad">Tipos, formularios, dinero y fechas</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">F-08</span><span class="lv o">Obligatorio</span><div><h4>TypeScript strict, cero <code>any</code> nuevos</h4><p><code>"strict": true</code>, <code>"noUncheckedIndexedAccess": true</code>, <code>"noImplicitOverride": true</code>. ESLint marca <code>no-explicit-any</code> como error. En apps con deuda, strict se activa por carpeta con un tsconfig de transición que solo puede achicarse.</p></div></div>
+      <div class="rule"><span class="id">F-09</span><span class="lv o">Obligatorio</span><div><h4>Formularios con React Hook Form + zod</h4><p>El esquema zod vive en <code>model/</code> y se reutiliza para validar en el módulo api. Mensajes de error en español.</p></div></div>
+      <div class="rule"><span class="id">F-10</span><span class="lv o">Obligatorio</span><div><h4>Un solo <code>formatMoney</code> en la suite</h4><p>Los montos se muestran con <code>Intl.NumberFormat</code> y la moneda del dato, nunca con <code>toFixed</code>. Los totales los calcula la base (columnas <code>numeric</code>); el navegador no suma dinero en coma flotante para guardarlo.</p><p class="ev"><b>Hoy:</b> hay decenas de copias locales de <code>money</code>/<code>formatAmount</code> y <code>toFixed(2)</code> en 20 archivos de eSupplier.</p></div></div>
+      <div class="rule"><span class="id">F-11</span><span class="lv r">Recomendado</span><div><h4>Componentes de menos de 400 líneas</h4><p>A partir de 800 se parte en subcomponentes y hooks.</p><p class="ev"><b>Hoy:</b> <code>EntregasScreen.tsx</code> (eExpenses, 4.197 líneas), <code>AssetsPage.tsx</code> (eChange, 4.339), <code>HomologationDashboard.tsx</code> (eSupplier, 2.575).</p></div></div>
+    </div>
+<pre><code>// shared/lib/money.ts
+export function formatMoney(amount: string | number, currency: string, locale = 'es-PE') {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(Number(amount));
+}
+// formatMoney('1250.5', 'PEN') → "S/ 1,250.50"    formatMoney(980, 'USD') → "US$ 980.00"</code></pre>
+
+    <h3>Ejemplo: dinero (F-10)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: el navegador suma y redondea</p>
+<pre data-lang="ts"><code>const total = lines.reduce((s, l) =&gt; s + l.qty * l.price, 0);
+const label = 'S/ ' + total.toFixed(2);        // 0.1 + 0.2 = 0.30000000000000004
+await supabase.from('orders').update({ total }).eq('id', id);
+// el total guardado depende del navegador; la moneda se asume</code></pre></div>
+      <div><p class="lab good">Así sí: la base calcula, el frontend formatea</p>
+<pre data-lang="ts"><code>const { data: order } = useOrder(id);  // total_amount = "1250.50" (numeric)
+
+&lt;Typography variant="h6"&gt;
+  {formatMoney(order.total_amount, order.currency)}
+&lt;/Typography&gt;
+// "S/ 1,250.50". El total lo mantiene un trigger o la RPC,
+// y la moneda viene del dato.</code></pre></div>
+    </div>
+    <h3>Ejemplo: formulario con React Hook Form y zod (F-09)</h3>
+<pre data-lang="ts"><code>// features/suppliers/model/supplier.schema.ts
+export const supplierSchema = z.object({
+  taxId: z.string().regex(/^\d{11}$/, 'El RUC tiene 11 dígitos'),
+  name: z.string().min(3, 'Ingresa la razón social'),
+  email: z.string().email('Correo no válido'),
+  creditDays: z.coerce.number().int().min(0).max(180),
+});
+export type SupplierInput = z.infer&lt;typeof supplierSchema&gt;;
+
+// features/suppliers/components/SupplierForm.tsx
+const { control, handleSubmit, formState: { errors, isSubmitting } } =
+  useForm&lt;SupplierInput&gt;({ resolver: zodResolver(supplierSchema) });
+const create = useCreateSupplier();          // el módulo api valida con el mismo esquema
+
+&lt;form onSubmit={handleSubmit((values) =&gt; create.mutateAsync(values))}&gt;
+  &lt;Controller name="taxId" control={control} render={({ field }) =&gt; (
+    &lt;TextField {...field} label="RUC" error={!!errors.taxId}
+               helperText={errors.taxId?.message} /&gt;
+  )} /&gt;
+  &lt;Button type="submit" variant="contained" loading={isSubmitting}&gt;Guardar&lt;/Button&gt;
+&lt;/form&gt;</code></pre>
+    <h2 id="f-ux">Diseño EBIM</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">F-12</span><span class="lv o">Obligatorio</span><div><h4>Tokens, no colores sueltos</h4><p>Verde EBIM <code>#5AA97F</code> para rellenos, teal <code>#056769</code> (<code>accent-deep</code>) para texto sobre fondo claro, tipografía DM Sans. El color de acento lo fija el tenant; el usuario solo elige modo claro u oscuro y densidad.</p></div></div>
+      <div class="rule"><span class="id">F-13</span><span class="lv o">Obligatorio</span><div><h4>Patrones de pantalla de la suite</h4><p>Login con la anatomía del contrato §4.5 e isotipo EBIM. Listados con un buscador general y pestañas de estado, sin paneles de diez filtros. Detalles densos en pestañas centradas con enlace por <code>#hash</code>. Estados de carga, vacío y error siempre presentes; contraste AA.</p></div></div>
+    </div>
+
+    <h3>Ejemplo: colores desde el tema (F-12)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: colores escritos a mano</p>
+<pre data-lang="ts"><code>&lt;Box style={{ background: '#5aa97f', color: '#fff', padding: 12 }}&gt;
+  Pendiente de aprobación
+&lt;/Box&gt;
+&lt;Chip sx={{ bgcolor: 'green' }} label="Aprobado" /&gt;</code></pre></div>
+      <div><p class="lab good">Así sí: tokens del tema EBIM</p>
+<pre data-lang="ts"><code>&lt;Box sx={{ bgcolor: 'secondary.main', color: 'secondary.contrastText', p: 1.5 }}&gt;
+  Pendiente de aprobación
+&lt;/Box&gt;
+&lt;Chip color="success" variant="outlined" label="Aprobado" /&gt;
+// Si cambia el tema, el modo oscuro o el acento del tenant, todo se ajusta solo.</code></pre></div>
+    </div>
+    <h3>Ejemplo: listado estándar con MUI X Data Grid</h3>
+<pre data-lang="ts"><code>// features/work-orders/components/WorkOrderTable.tsx
+import { DataGrid, type GridColDef } from '@mui/x-data-grid';
+import { esES } from '@mui/x-data-grid/locales';
+
+const columns: GridColDef&lt;WorkOrder&gt;[] = [
+  { field: 'code', headerName: 'Código', width: 120 },
+  { field: 'asset', headerName: 'Activo', flex: 1, valueGetter: (_v, row) =&gt; row.asset?.name },
+  { field: 'status', headerName: 'Estado', width: 140,
+    renderCell: (p) =&gt; &lt;StatusChip status={p.value} /&gt; },
+  { field: 'due_at', headerName: 'Vence', width: 130, valueFormatter: (v) =&gt; formatDate(v) },
+];
+
+export function WorkOrderTable({ companyId }: { companyId: string }) {
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 25 });
+  const { data, isLoading } = useWorkOrdersPage(companyId, paginationModel);
+
+  return (
+    &lt;DataGrid
+      rows={data?.rows ?? []} rowCount={data?.total ?? 0} columns={columns}
+      loading={isLoading} paginationMode="server"
+      paginationModel={paginationModel} onPaginationModelChange={setPaginationModel}
+      pageSizeOptions={[25, 50, 100]}
+      localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+    /&gt;
+  );
+}</code></pre>    <h3>Ejemplo: gráfico con MUI X Charts</h3>
+<pre data-lang="ts"><code>// features/dashboard/components/SpendByMonth.tsx
+import { BarChart } from '@mui/x-charts/BarChart';
+
+// rows = [{ month: 'Ene', approved: 12500, pending: 3200 }, …]
+&lt;BarChart
+  height={280}
+  dataset={rows}
+  xAxis={[{ scaleType: 'band', dataKey: 'month' }]}
+  series={[
+    { dataKey: 'approved', label: 'Aprobado', stack: 'total',
+      valueFormatter: (v) =&gt; formatMoney(v ?? 0, 'PEN') },
+    { dataKey: 'pending', label: 'Pendiente', stack: 'total',
+      valueFormatter: (v) =&gt; formatMoney(v ?? 0, 'PEN') },
+  ]}
+/&gt;
+// Los colores salen de la paleta del tema EBIM; no se escriben aquí.</code></pre>
+    <h2 id="f-test">Pruebas y CI</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">F-14</span><span class="lv o">Obligatorio</span><div><h4>Pirámide mínima</h4><p>Cada módulo <code>api</code> tiene pruebas con el cliente simulado; cada hook con lógica, pruebas con Testing Library; los flujos que mueven dinero o permisos (login, aprobar, pagar, suspender) tienen Playwright.</p><p class="ev"><b>Hoy:</b> GMAO tiene 0 pruebas; es la prioridad.</p></div></div>
+      <div class="rule"><span class="id">F-15</span><span class="lv o">Obligatorio</span><div><h4>Scripts estándar en <code>package.json</code></h4><p><code>typecheck</code>, <code>lint</code>, <code>test</code>, <code>e2e</code>, <code>db:types</code> y <code>scan:secrets</code>, con el mismo nombre en las 8 apps, para que el CI sea una sola plantilla.</p></div></div>
+    </div>
+
+    <h3>Ejemplo: prueba de una pantalla con Vitest, Testing Library y MSW (F-14)</h3>
+<pre data-lang="ts"><code>// features/work-orders/pages/WorkOrdersPage.test.tsx
+const server = setupServer(
+  http.get('*/rest/v1/work_orders', () =&gt;
+    HttpResponse.json([{ id: '1', code: 'OT-001', status: 'open', due_at: '2026-12-15' }])),
+  http.post('*/rest/v1/rpc/approve_work_order', () =&gt; new HttpResponse(null, { status: 204 })),
+);
+beforeAll(() =&gt; server.listen());
+afterAll(() =&gt; server.close());
+
+it('muestra las órdenes de la compañía activa', async () =&gt; {
+  renderWithProviders(&lt;WorkOrdersPage /&gt;, { companyId: 'c-1' });
+  expect(await screen.findByText('OT-001')).toBeInTheDocument();
+});
+
+it('sin permiso no ofrece el botón Aprobar', async () =&gt; {
+  renderWithProviders(&lt;WorkOrdersPage /&gt;, { companyId: 'c-1', permissions: [] });
+  await screen.findByText('OT-001');
+  expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument();
+});</code></pre>
+    <h2 id="f-plan">Plan por aplicación</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>App</th><th>Primero</th><th>Después</th></tr></thead>
+      <tbody>
+        <tr><td>eSupplier</td><td>Configurar ESLint; quitar <code>VITE_FACTILIZA_TOKEN</code> del ejemplo; strict por carpetas</td><td>Tipos generados; unificar Formik → RHF</td></tr>
+        <tr><td>eExpenses</td><td>Instalar ESLint; mover las consultas de 56 pantallas a <code>features/*/api</code></td><td>React Router 7; partir <code>EntregasScreen.tsx</code></td></tr>
+        <tr><td>eChange</td><td>Activar strict; partir <code>lib/api.ts</code> por feature</td><td>TanStack Query; tipos generados</td></tr>
+        <tr><td>eCommerce</td><td>Unificar las 10 copias de <code>money</code> en <code>formatMoney</code></td><td>Subir a React 19 y MUI 9</td></tr>
+        <tr><td>GMAO</td><td>Primera suite de pruebas; sacar consultas de 19 <code>.tsx</code></td><td>Strict; TanStack Query; tipos generados</td></tr>
+        <tr><td>TMS</td><td>Activar strict; unificar formato de dinero</td><td>Cliente generado desde OpenAPI</td></tr>
+        <tr><td>WMS</td><td>Agregar ESLint; reemplazar <code>types.ts</code> manual por cliente OpenAPI</td><td>Partir <code>admin/components/ui.tsx</code>; React 19</td></tr>
+        <tr><td>Comerza</td><td>Agregar ESLint; llevar 2 diálogos a su repositorio</td><td>Tipos generados; tokens EBIM en el CSS</td></tr>
+      </tbody>
+    </table></div>
+    <h2 id="f-glos">Glosario</h2>
+    <p class="intro">Términos del estándar frontend, en orden alfabético.</p>
+    <dl class="glos"><div><dt>any</dt><dd>Tipo de TypeScript que desactiva la verificación de tipos. Cada <code>any</code> es un error que el compilador ya no atrapa.</dd></div><div><dt>Data Grid</dt><dd>Componente de MUI X para tablas con orden, paginación, filtros y selección.</dd></div><div><dt>Date Pickers</dt><dd>Selectores de fecha y hora de MUI X; en la suite se usan con <code>dayjs</code> y locale <code>es</code>.</dd></div><div><dt>ESLint</dt><dd>Herramienta de lint para JavaScript y TypeScript; en CI falla el build si encuentra errores.</dd></div><div><dt>Feature</dt><dd>Funcionalidad de negocio (órdenes de trabajo, proveedores). La carpeta <code>features/x</code> agrupa todo lo suyo.</dd></div><div><dt>Hook</dt><dd>Función de React que empieza con <code>use</code> y encapsula estado o lógica reutilizable.</dd></div><div><dt>Invalidar una consulta</dt><dd>Marcar datos en caché como viejos para que TanStack Query los vuelva a pedir.</dd></div><div><dt>Módulo api</dt><dd>Archivo de <code>features/x/api</code>: el único lugar que habla con Supabase o con la API Java.</dd></div><div><dt>MSW</dt><dd><i>Mock Service Worker</i>. Simula respuestas de la API en pruebas sin levantar un servidor.</dd></div><div><dt>MUI y MUI X</dt><dd>Librería de componentes React (MUI) y sus componentes avanzados (MUI X: Data Grid, Charts, Date Pickers).</dd></div><div><dt>Mutación</dt><dd>Operación que cambia datos en el servidor (crear, aprobar, borrar) gestionada con <code>useMutation</code>.</dd></div><div><dt>OpenAPI</dt><dd>Descripción estándar de una API REST; de ella se genera un cliente TypeScript tipado.</dd></div><div><dt>Paginación del servidor</dt><dd>El servidor devuelve solo la página pedida y el total; el navegador no carga miles de filas.</dd></div><div><dt>Playwright</dt><dd>Herramienta de pruebas extremo a extremo que maneja un navegador real.</dd></div><div><dt>PWA y Dexie</dt><dd>App web instalable que funciona sin conexión (PWA) y su base local en el navegador (Dexie sobre IndexedDB).</dd></div><div><dt>Query key</dt><dd>Identificador de una consulta en TanStack Query, por ejemplo <code>['work-orders', companyId]</code>.</dd></div><div><dt>React Hook Form</dt><dd>Librería de formularios que maneja valores, errores y envío con poco re-render.</dd></div><div><dt>Sentry</dt><dd>Servicio que recoge errores del navegador con su contexto para depurarlos.</dd></div><div><dt>sx</dt><dd>Propiedad de MUI para estilos que usa los tokens del tema (<code>bgcolor: 'secondary.main'</code>).</dd></div><div><dt>TanStack Query</dt><dd>Librería que obtiene, guarda en caché y sincroniza datos del servidor.</dd></div><div><dt>Tema y token</dt><dd>El tema MUI define colores, tipografía y formas; un token es un valor con nombre (<code>primary.main</code>) en lugar de un color suelto.</dd></div><div><dt>Testing Library</dt><dd>Librería para probar componentes como los usa una persona: por texto, rol y etiqueta.</dd></div><div><dt>Tipos generados</dt><dd>Tipos TypeScript creados automáticamente desde el esquema de la base o el OpenAPI; nunca se escriben a mano.</dd></div><div><dt>Vitest</dt><dd>Ejecutor de pruebas unitarias integrado con Vite.</dd></div><div><dt>zod</dt><dd>Librería para declarar esquemas de validación que también generan el tipo TypeScript.</dd></div><div><dt>Zustand</dt><dd>Librería de estado del cliente; en la suite solo para estado de interfaz.</dd></div></dl>
+    <div class="ctrl-web"></div>
+  </div></div>
+</section>
+
+<!-- ============================ DATOS ============================ -->
+<section class="view" id="datos">
+  <div class="band hero"><div class="wrap">
+    <h1>Estándar de datos: PostgreSQL y Supabase</h1>
+    <p class="lede">Modelo relacional en tercera forma normal, con excepciones escritas. Cada fila de negocio sabe a qué organización y compañía pertenece, y RLS forzada decide quién la ve. Este documento aplica igual a Supabase y a las migraciones Flyway de Java.</p>
+    <p class="meta" data-meta></p>
+    <p class="meta">PostgreSQL 15+ · Supabase CLI · pgTAP · uuid, timestamptz, numeric · RLS + FORCE</p>
+    <figure class="panel">
+      <div class="dia">
+      <svg viewBox="0 0 960 420" role="img" aria-label="Modelo canónico multi-tenant: organizaciones, compañías, membresías, órdenes de compra con sus líneas y bitácora de auditoría; las tablas de negocio quedan bajo RLS por compañía">
+        <rect x="516" y="8" width="248" height="404" rx="12" style="fill:color-mix(in srgb,var(--green) 10%,transparent);stroke:var(--green);stroke-width:1.5;stroke-dasharray:6 5"/>
+        <g id="er"></g>
+        <line x1="120" y1="200" x2="120" y2="118" class="lnm" marker-end="url(#arm)"/>
+        <line x1="270" y1="70" x2="224" y2="70" class="lnm" marker-end="url(#arm)"/>
+        <path d="M375 158V260H224" class="lnm" marker-end="url(#arm)"/>
+        <path d="M530 150H500V290H224" class="lnm" marker-end="url(#arm)"/>
+        <line x1="640" y1="262" x2="640" y2="222" class="lnm" marker-end="url(#arm)"/>
+        <text x="650" y="246" class="tm">FK (company_id, purchase_order_id)</text>
+        <line x1="750" y1="80" x2="786" y2="80" class="ln" style="stroke-dasharray:4 4" marker-end="url(#ar)"/>
+        <text x="768" y="72" text-anchor="middle" class="tm">trigger</text>
+        <text x="786" y="320" class="tt">Zona RLS</text>
+        <text x="786" y="340" class="t">company_id ∈</text>
+        <text x="786" y="358" class="t">mis compañías</text>
+      </svg>
+      </div>
+      <figcaption>El modelo de referencia. Las tablas de negocio (zona verde) llevan <code>organization_id</code> y <code>company_id</code>; las FK hijas incluyen <code>company_id</code>, así la base impide que una línea apunte a una orden de otra compañía.</figcaption>
+    </figure>
+  </div></div>
+
+  <div class="band doc"><div class="wrap prose">
+    <div class="toc" data-toc></div>
+
+    <h2 id="d-tenant">La clave del tenant: seis convenciones, una meta</h2>
+    <p class="intro">El contrato de plataforma fija los nombres <code>organization_id</code> y <code>company_id</code> (uuid). Hoy cada app usa el suyo.</p>
+    <div class="keys" id="keys"></div>
+    <div class="rules">
+      <div class="rule"><span class="id">D-01</span><span class="lv o">Obligatorio</span><div><h4>Apps y módulos nuevos usan <code>organization_id</code> + <code>company_id</code></h4><p>Las apps existentes <b>no renombran en masa</b>: mantienen su clave dentro de la app y la traducen en el borde (provisioning y entitlements ya traen <code>external.tenantId</code>, <code>organizationId</code> y <code>companyIds</code>). Una migración de clave se planifica como proyecto propio con ADR.</p></div></div>
+      <div class="rule"><span class="id">D-02</span><span class="lv o">Obligatorio</span><div><h4>FK compuestas con la compañía</h4><p>Toda tabla de negocio declara <code>unique (company_id, id)</code> y sus hijas referencian <code>(company_id, parent_id)</code>. Así una fila nunca apunta a otra compañía, aunque una política falle.</p></div></div>
+      <div class="rule"><span class="id">D-03</span><span class="lv o">Obligatorio</span><div><h4><code>company_id</code> o <code>organization_id</code> encabeza los índices</h4><p>Las políticas filtran por esa columna en cada consulta; un índice que no la lleva primero no sirve para RLS.</p></div></div>
+    </div>
+
+    <h2 id="d-modelo">Modelo relacional y normalización</h2>
+    <p>Por defecto, <b>tercera forma normal</b>: cada dato vive en un solo lugar y se relaciona por claves. Las desviaciones permitidas son estas, y se comentan en la migración:</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Excepción</th><th>Cuándo sí</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td>Foto inmutable</td><td>Documentos emitidos que deben mostrar lo que valía al emitirse</td><td>Comprobante con razón social, precio y tipo de cambio copiados</td></tr>
+        <tr><td><code>jsonb</code></td><td>Configuración por tenant, atributos variables, payloads de integración</td><td><code>effective_config()</code> con merge plataforma → organización → compañía</td></tr>
+        <tr><td>Vista o vista materializada</td><td>Reportes y tableros</td><td>Esquemas <code>bi</code> / <code>reporting</code> de eChange</td></tr>
+        <tr><td>Contador en caché</td><td>Conteos caros que se leen mucho, mantenidos por trigger</td><td>Saldo de stock por ubicación</td></tr>
+      </tbody>
+    </table></div>
+    <p><code>jsonb</code> <b>no</b> sirve para datos que se filtran, se relacionan o se suman: eso va en columnas. eSupplier y eCommerce tienen miles de menciones de <code>jsonb</code>; al tocar esas tablas, se revisa qué campos ya merecen columna.</p>
+
+    <div class="rules">
+      <div class="rule"><span class="id">D-04</span><span class="lv o">Obligatorio</span><div><h4>Tipos de columna</h4><p><code>uuid</code> como PK (<code>gen_random_uuid()</code>). Fechas siempre <code>timestamptz</code>; <code>date</code> solo para fechas de calendario. Dinero en <code>numeric(14,2)</code> con <code>currency char(3)</code> al lado; cantidades en <code>numeric(18,6)</code>. Texto en <code>text</code> con <code>check</code> de largo, no <code>varchar(n)</code>.</p><p class="ev"><b>Hoy:</b> ninguna app guarda dinero en <code>float</code>: bien. eSupplier usa PK <code>bigint</code>; se mantiene, pero los IDs que salen hacia otras apps son uuid.</p></div></div>
+      <div class="rule"><span class="id">D-05</span><span class="lv r">Recomendado</span><div><h4>Listas de valores: <code>check</code> o tabla catálogo, no <code>enum</code></h4><p>Un conjunto fijo y pequeño va en <code>check (status in (…))</code>. Si el negocio puede agregar valores, tabla catálogo con FK. Los <code>enum</code> de PostgreSQL son difíciles de cambiar dentro de una transacción.</p><p class="ev"><b>Hoy:</b> eCommerce tiene 80 enums; se quedan, pero no se crean nuevos.</p></div></div>
+      <div class="rule"><span class="id">D-06</span><span class="lv o">Obligatorio</span><div><h4>Nombres</h4><p><code>snake_case</code>, tablas en plural (<code>purchase_orders</code>), FK como <code>&lt;singular&gt;_id</code>, fechas con <code>_at</code>, booleanos con <code>is_</code>/<code>has_</code>, índices <code>idx_&lt;tabla&gt;__&lt;columnas&gt;</code>, políticas <code>&lt;tabla&gt;_&lt;acción&gt;_&lt;quién&gt;</code>. Sin identificadores entre comillas.</p></div></div>
+      <div class="rule"><span class="id">D-07</span><span class="lv o">Obligatorio</span><div><h4>Auditoría y borrado</h4><p>Columnas <code>created_at</code>, <code>created_by</code>, <code>updated_at</code>, <code>updated_by</code>, con un único trigger compartido <code>private.set_updated_at()</code>. Borrado lógico con <code>deleted_at timestamptz</code> e índices únicos parciales (<code>where deleted_at is null</code>); <code>is_active</code> describe un estado de negocio, no un borrado. La bitácora <code>audit_log</code> es append-only de verdad: sin update ni delete para nadie.</p><p class="ev"><b>Hoy:</b> TMS es el más consistente (<code>created_by</code> en todo, 40 triggers); Comerza y eSupplier tienen un solo trigger de <code>updated_at</code>.</p></div></div>
+      <div class="rule"><span class="id">D-08</span><span class="lv r">Recomendado</span><div><h4>Esquema propio por app</h4><p>Las tablas de negocio viven en un esquema de la app (<code>app</code>, <code>tms</code>…), las funciones internas en <code>private</code>, y solo se expone por la API lo necesario. <code>public</code> no es el cajón de todo.</p></div></div>
+    </div>
+    <h3>Ejemplo: normalizar una orden de compra</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: todo en una tabla</p>
+<pre data-lang="sql"><code>create table orders (
+  id            serial primary key,
+  tenant        varchar(50),     -- nombre del cliente, no una FK
+  supplier_name varchar(200),    -- se repite en cada orden
+  supplier_ruc  varchar(11),     -- si el proveedor cambia, quedan copias viejas
+  items         jsonb,           -- las líneas no se pueden sumar ni filtrar bien
+  total         float,           -- coma flotante para dinero
+  created       timestamp        -- sin zona horaria
+);</code></pre></div>
+      <div><p class="lab good">Así sí: cada dato en un solo lugar</p>
+<pre data-lang="sql"><code>create table app.suppliers (
+  id         uuid primary key default gen_random_uuid(),
+  company_id uuid not null,
+  tax_id     text not null check (tax_id ~ '^\d{11}$'),
+  name       text not null,
+  unique (company_id, id),
+  unique (company_id, tax_id)          -- un RUC por compañía
+);
+
+create table app.purchase_order_lines (
+  id                uuid primary key default gen_random_uuid(),
+  company_id        uuid not null,
+  purchase_order_id uuid not null,
+  item_id           uuid not null,
+  quantity          numeric(18,6) not null check (quantity &gt; 0),
+  unit_price        numeric(14,4) not null check (unit_price &gt;= 0),
+  foreign key (company_id, purchase_order_id)
+    references app.purchase_orders (company_id, id) on delete cascade
+);
+-- La orden (plantilla de abajo) apunta al proveedor por (company_id, supplier_id).</code></pre></div>
+    </div>
+    <div class="ex"><b>Ejemplo de excepción válida.</b> El comprobante electrónico sí copia la razón social, la dirección y el tipo de cambio del día: es una <i>foto inmutable</i> y debe mostrar lo que valía al emitirse, aunque el proveedor cambie después.</div>
+
+    <h3>Plantilla de tabla</h3>
+<pre><code>-- 20261209143000_create_purchase_orders.sql
+create table app.purchase_orders (
+  id              uuid primary key default gen_random_uuid(),
+  organization_id uuid not null,
+  company_id      uuid not null,
+  supplier_id     uuid not null,
+  code            text not null check (char_length(code) &lt;= 30),
+  status          text not null default 'draft'
+                  check (status in ('draft', 'approved', 'cancelled')),
+  total_amount    numeric(14,2) not null default 0,
+  currency        char(3) not null,
+  created_at      timestamptz not null default now(),
+  created_by      uuid not null default auth.uid(),
+  updated_at      timestamptz not null default now(),
+  updated_by      uuid,
+  deleted_at      timestamptz,
+  unique (company_id, id),
+  foreign key (organization_id, company_id) references app.companies (organization_id, id),
+  foreign key (company_id, supplier_id)     references app.suppliers (company_id, id)
+);
+create unique index idx_purchase_orders__company_code
+  on app.purchase_orders (company_id, code) where deleted_at is null;
+create index idx_purchase_orders__company_status
+  on app.purchase_orders (company_id, status);
+
+create trigger trg_purchase_orders__updated_at
+  before update on app.purchase_orders
+  for each row execute function private.set_updated_at();</code></pre>
+
+    <h2 id="d-rls">RLS: la autoridad</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">D-09</span><span class="lv o">Obligatorio</span><div><h4><code>enable</code> y <code>force</code> en toda tabla, negar por defecto</h4><p>Se activa en la misma migración que crea la tabla. <code>force</code> hace que ni el dueño de la tabla se salte las políticas. Se revocan los permisos por defecto que Supabase da a <code>anon</code> y <code>authenticated</code>, y se otorga solo lo necesario.</p><p class="ev"><b>Hoy:</b> Comerza fuerza RLS de forma consistente. La migración <code>V2__blindaje_rls_maestros.sql</code> del WMS documenta bien la trampa de los privilegios por defecto de Supabase. La base de eSupplier tuvo <code>"Allow all for anon" using (true)</code>, ya eliminada.</p></div></div>
+      <div class="rule"><span class="id">D-10</span><span class="lv o">Obligatorio</span><div><h4>Funciones auxiliares rápidas y envueltas en <code>(select …)</code></h4><p>Las políticas leen el tenant con una función <code>stable</code>, con <code>search_path = ''</code>, que lee el JWT o las membresías del usuario. Se llama como <code>(select private.my_company_ids())</code> para que PostgreSQL la evalúe una vez por consulta y no una vez por fila.</p><p class="ev"><b>Hoy:</b> eExpenses llama 262 veces a <code>current_tenant_id()</code> sin envolver, y esa función busca en una tabla en cada llamada. eChange ya envuelve sus llamadas, pero su <code>current_company_id()</code> no tiene <code>LIMIT</code> ni <code>search_path</code>.</p></div></div>
+      <div class="rule"><span class="id">D-11</span><span class="lv o">Obligatorio</span><div><h4>Columnas comerciales con GRANT por columna</h4><p>RLS decide filas, no columnas. Precio, plan y límites se protegen con permisos por columna (contrato §2.6, lección 1).</p></div></div>
+      <div class="rule"><span class="id">D-12</span><span class="lv p">Prohibido</span><div><h4><code>using (true)</code> en tablas con datos de clientes</h4><p>Solo se permite en catálogos públicos de verdad (países, monedas) y con comentario en la migración. Nada se otorga a <code>anon</code> salvo RPC públicas diseñadas para eso (vitrina de eCommerce, registro de proveedores), cada una revisada.</p></div></div>
+    </div>
+<pre><code>alter table app.purchase_orders enable row level security;
+alter table app.purchase_orders force  row level security;
+revoke all on app.purchase_orders from anon, authenticated, public;
+grant select, insert, update on app.purchase_orders to authenticated;
+
+-- Compañías del usuario actual: una búsqueda por consulta, no por fila
+create or replace function private.my_company_ids()
+returns uuid[] language sql stable security definer set search_path = ''
+as $$
+  select coalesce(array_agg(m.company_id), '{}')
+  from app.memberships m
+  where m.user_id = auth.uid() and m.status = 'active';
+$$;
+revoke execute on function private.my_company_ids() from public, anon;
+grant  execute on function private.my_company_ids() to authenticated;
+grant  usage on schema private to authenticated;
+
+create policy purchase_orders_select_member on app.purchase_orders
+  for select to authenticated
+  using (company_id = any ((select private.my_company_ids())));
+
+create policy purchase_orders_insert_member on app.purchase_orders
+  for insert to authenticated
+  with check (company_id = any ((select private.my_company_ids())));
+
+create policy purchase_orders_update_member on app.purchase_orders
+  for update to authenticated
+  using      (company_id = any ((select private.my_company_ids())))
+  with check (company_id = any ((select private.my_company_ids())));</code></pre>
+
+    <h3>Ejemplo: políticas lentas o abiertas (D-10, D-12)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no</p>
+<pre data-lang="sql"><code>-- Se evalúa una vez por fila: con 200.000 filas, 200.000 búsquedas
+create policy expenses_select on expenses
+  using (tenant_id = current_tenant_id());
+
+-- Abre la tabla a cualquier usuario autenticado de cualquier cliente
+create policy orders_all on orders for all using (true);</code></pre></div>
+      <div><p class="lab good">Así sí</p>
+<pre data-lang="sql"><code>-- Se evalúa una vez por consulta y aprovecha el índice (company_id, …)
+create policy expenses_select_member on app.expenses
+  for select to authenticated
+  using (company_id = any ((select private.my_company_ids())));
+
+-- Escribir exige lo mismo, también para el valor nuevo
+create policy expenses_insert_member on app.expenses
+  for insert to authenticated
+  with check (company_id = any ((select private.my_company_ids())));</code></pre></div>
+    </div>
+    <h2 id="d-logica">Dónde va cada regla</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Tipo de regla</th><th>Dónde va</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr><td>Quién puede ver o tocar una fila</td><td>Política RLS</td><td>Un usuario solo ve órdenes de sus compañías</td></tr>
+        <tr><td>Invariante de un dato</td><td><code>check</code>, <code>unique</code>, FK, trigger</td><td>El total no es negativo; el código no se repite en la compañía</td></tr>
+        <tr><td>Operación de varias tablas que debe ser atómica</td><td>Función RPC en plpgsql</td><td>Aprobar una orden y reservar presupuesto</td></tr>
+        <tr><td>Secretos, terceros, webhooks, correo</td><td>Edge Function</td><td>Emitir en Nubefact, confirmar un pago de Culqi</td></tr>
+        <tr><td>Proceso de dominio complejo y largo</td><td>Backend Java (TMS, WMS)</td><td>Planificación de rutas, asignación de stock</td></tr>
+        <tr><td>Qué se muestra o se habilita</td><td>Frontend, solo como experiencia</td><td>Ocultar el botón Aprobar si no hay permiso</td></tr>
+      </tbody>
+    </table></div>
+    <div class="rules">
+      <div class="rule"><span class="id">D-13</span><span class="lv o">Obligatorio</span><div><h4><code>security definer</code> solo cuando hace falta, y siempre blindada</h4><p>Con <code>set search_path = ''</code> y nombres calificados por esquema; verifica dentro el tenant y el permiso; <code>revoke execute</code> a <code>public</code> y <code>anon</code>.</p><p class="ev"><b>Hoy:</b> el ~99% ya fija <code>search_path</code>. Faltan <code>platform.provision_tenant_schema</code> (GMAO) e <code>inv_serial_event_inmutable</code> (Flyway del WMS).</p></div></div>
+    </div>
+<pre><code>create or replace function app.approve_purchase_order(p_id uuid)
+returns void language plpgsql security definer set search_path = ''
+as $$
+declare v_company uuid;
+begin
+  select company_id into v_company
+  from app.purchase_orders where id = p_id for update;
+
+  if v_company is null or not (v_company = any (private.my_company_ids())) then
+    raise exception 'PURCHASE_ORDER_NOT_FOUND' using errcode = 'P0002';
+  end if;
+  if not private.has_permission(v_company, 'purchase_orders.approve') then
+    raise exception 'FORBIDDEN' using errcode = '42501';
+  end if;
+
+  update app.purchase_orders
+     set status = 'approved', updated_by = auth.uid()
+   where id = p_id and status = 'draft';
+end $$;
+revoke execute on function app.approve_purchase_order(uuid) from public, anon;
+grant  execute on function app.approve_purchase_order(uuid) to authenticated;</code></pre>
+
+    <h2 id="d-mig">Migraciones</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">D-14</span><span class="lv o">Obligatorio</span><div><h4>Un solo dueño por esquema</h4><p>Supabase CLI o Flyway, nunca los dos sobre las mismas tablas. TMS lo hace bien: Flyway es dueño del esquema <code>tms</code> y las migraciones de Supabase están apagadas.</p><p class="ev"><b>Hoy:</b> el WMS modela los mismos conceptos dos veces en la misma base: <code>items</code> y <code>md_item</code>, <code>outbound_orders</code> y <code>out_order</code>, <code>integration_outbox</code> y <code>evt_outbox_event</code>.</p></div></div>
+      <div class="rule"><span class="id">D-15</span><span class="lv o">Obligatorio</span><div><h4>Nombre <code>YYYYMMDDHHMMSS_verbo_objeto.sql</code> con hora real</h4><p>Se crean con <code>supabase migration new</code>, no a mano. CI rechaza horas imposibles y versiones repetidas. Las migraciones ya aplicadas con nombre inválido <b>no se renombran</b> (rompería el historial): la regla aplica de aquí en adelante.</p><p class="ev"><b>Hoy:</b> 72 nombres con hora inválida en eChange, 30 en Comerza, 6 en eExpenses y 6 en WMS; una versión duplicada en eCommerce (<code>20261118120000</code>).</p></div></div>
+      <div class="rule"><span class="id">D-16</span><span class="lv p">Prohibido</span><div><h4>Editar una migración ya aplicada</h4><p>Se corrige con una migración nueva. Los cambios destructivos van en dos pasos (expandir y luego contraer): primero se agrega lo nuevo y se migra el código, y en un pase posterior se elimina lo viejo.</p></div></div>
+      <div class="rule"><span class="id">D-17</span><span class="lv r">Recomendado</span><div><h4>Índices grandes con <code>concurrently</code></h4><p>En tablas con datos de clientes, <code>create index concurrently</code> en una migración aparte (no corre dentro de una transacción). Hoy aparece solo 3 veces en toda la suite.</p></div></div>
+    </div>
+<pre><code>#!/usr/bin/env bash
+# scripts/check-migration-names.sh: corre en CI
+dir=supabase/migrations
+re='^20[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])([01][0-9]|2[0-3])[0-5][0-9][0-5][0-9]_[a-z0-9_]+\.sql$'
+new=$(git diff --name-only --diff-filter=A origin/dev -- "$dir" | xargs -n1 basename 2&gt;/dev/null)
+bad=$(printf '%s\n' $new | grep -Ev "$re")
+[ -z "$bad" ] || { echo "Nombre de migración inválido:"; echo "$bad"; exit 1; }
+dup=$(ls "$dir" | cut -c1-14 | sort | uniq -d)
+[ -z "$dup" ] || { echo "Versión repetida: $dup"; exit 1; }</code></pre>
+
+    <h3>Ejemplo: nombres de migración (D-15)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no</p>
+<pre data-lang="bash"><code>supabase/migrations/
+  20261209253000_fix.sql            # hora 25: imposible
+  20261118120000_add_prices.sql     # misma versión que la siguiente
+  20261118120000_add_taxes.sql
+  migration_final_v2.sql            # sin versión</code></pre></div>
+      <div><p class="lab good">Así sí</p>
+<pre data-lang="bash"><code>$ supabase migration new add_due_at_to_work_orders
+Created new migration at
+  supabase/migrations/20261209153012_add_due_at_to_work_orders.sql</code></pre></div>
+    </div>
+    <h3>Ejemplo: renombrar una columna sin cortar el servicio (D-16)</h3>
+<pre data-lang="sql"><code>-- Paso 1, expandir: 20261209160000_add_due_at_to_work_orders.sql
+alter table app.work_orders add column due_at timestamptz;
+update app.work_orders set due_at = due::timestamptz where due_at is null;
+-- Se despliega el frontend que ya lee y escribe due_at.
+
+-- Paso 2, contraer, en un pase posterior: 20261216090000_drop_due_from_work_orders.sql
+alter table app.work_orders drop column due;
+
+-- Así no: "rename column due to due_at" en un solo paso con el frontend viejo en producción.</code></pre>
+    <h2 id="d-edge">Edge Functions</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">D-18</span><span class="lv o">Obligatorio</span><div><h4><code>verify_jwt = true</code> salvo webhooks firmados</h4><p><code>false</code> solo para webhooks que verifican su propia firma (Culqi, proveedores de correo) o endpoints M2M con JWT propio, cada uno con un comentario en <code>config.toml</code>.</p><p class="ev"><b>Hoy:</b> 25 funciones con <code>false</code> en eChange, 19 en eSupplier, 13 en eCommerce, 4 de 5 en WMS.</p></div></div>
+      <div class="rule"><span class="id">D-19</span><span class="lv o">Obligatorio</span><div><h4>CORS con lista de orígenes</h4><p>Un <code>_shared/cors.ts</code> que lee <code>ALLOWED_ORIGINS</code>; nunca <code>*</code> en funciones que reciben un JWT de usuario.</p><p class="ev"><b>Hoy:</b> el <code>_shared/cors.ts</code> de eSupplier es la referencia. eExpenses responde <code>*</code> en 48 funciones, GMAO en 23, Comerza en 13.</p></div></div>
+      <div class="rule"><span class="id">D-20</span><span class="lv o">Obligatorio</span><div><h4>Verificar el JWT, no solo decodificarlo</h4><p>Se valida la firma (<code>auth.getUser()</code> o JWKS). Después se trabaja con un cliente que lleva el JWT del usuario, para que RLS siga aplicando. La <code>service_role</code> solo se usa tras autorizar al actor y para la operación puntual que la necesita.</p><p class="ev"><b>Hoy:</b> <code>_shared/auth.ts</code> de eCommerce decodifica sin verificar; eSupplier usa <code>service_role</code> en 46 archivos y verifica usuario en 3; eExpenses usa <code>service_role</code> en 49 funciones.</p></div></div>
+      <div class="rule"><span class="id">D-21</span><span class="lv o">Obligatorio</span><div><h4>Carpeta <code>_shared</code> estándar</h4><p><code>cors.ts</code>, <code>auth.ts</code>, <code>env.ts</code> (lee claves nuevas y antiguas sin registrar sus valores, como en Comerza), <code>errors.ts</code> (respuesta con código estable) e idempotencia para webhooks.</p></div></div>
+    </div>
+<pre><code>// supabase/functions/approve-order/index.ts
+import { preflight, withCors } from '../_shared/cors.ts';
+import { requireUser } from '../_shared/auth.ts';
+import { problem } from '../_shared/errors.ts';
+
+Deno.serve(async (req) =&gt; {
+  const pre = preflight(req); if (pre) return pre;     // allow-list de orígenes
+  const auth = await requireUser(req);                 // verifica firma y expiración
+  if (!auth.ok) return problem(req, 401, 'UNAUTHENTICATED');
+
+  const { id } = await req.json();
+  const { error } = await auth.db                      // cliente con el JWT del usuario
+    .rpc('approve_purchase_order', { p_id: id });      // RLS y la RPC deciden
+  if (error) return problem(req, 400, error.message);
+  return withCors(req, new Response(null, { status: 204 }));
+});</code></pre>
+
+    <h3>Ejemplo: CORS en Edge Functions (D-19)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: cualquier sitio puede llamar con la sesión del usuario</p>
+<pre data-lang="ts"><code>const headers = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': '*',
+};</code></pre></div>
+      <div><p class="lab good">Así sí: lista de orígenes por ambiente</p>
+<pre data-lang="ts"><code>// supabase/functions/_shared/cors.ts
+const allowed = (Deno.env.get('ALLOWED_ORIGINS') ?? '').split(',');
+
+export function corsHeaders(req: Request): Record&lt;string, string&gt; {
+  const origin = req.headers.get('Origin') ?? '';
+  if (!allowed.includes(origin)) return {};          // origen no listado: sin CORS
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Vary': 'Origin',
+    'Access-Control-Allow-Headers': 'authorization, content-type, x-correlation-id',
+  };
+}
+// ALLOWED_ORIGINS=https://app.example.com,https://qas.example.com</code></pre></div>
+    </div>
+    <h2 id="d-test">Pruebas de base de datos</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">D-22</span><span class="lv o">Obligatorio</span><div><h4>pgTAP con dos tenants</h4><p>Toda tabla nueva trae una prueba donde el usuario de la compañía A no ve, no inserta y no actualiza filas de la compañía B. Se corre con <code>supabase test db</code> en CI. eChange (114 pruebas pgTAP) es la referencia.</p></div></div>
+      <div class="rule"><span class="id">D-23</span><span class="lv o">Obligatorio</span><div><h4>Chequeo de catálogo en CI</h4><p>Una consulta que falla si alguna tabla de un esquema expuesto no tiene RLS activada y forzada. Detecta lo que no se ve con <code>grep</code> cuando RLS se activa dentro de bucles <code>DO $$ … $$</code>.</p></div></div>
+    </div>
+<pre><code>-- supabase/tests/rls_catalog.test.sql
+begin;
+select plan(1);
+select is_empty($$
+  select n.nspname || '.' || c.relname
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where c.relkind = 'r'
+    and n.nspname in ('app', 'public')
+    and (not c.relrowsecurity or not c.relforcerowsecurity)
+$$, 'Toda tabla expuesta tiene RLS activada y forzada');
+select * from finish();
+rollback;
+
+-- supabase/tests/purchase_orders_isolation.test.sql
+begin;
+select plan(2);
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-0000-0000-00000000000a","role":"authenticated"}';
+select is((select count(*) from app.purchase_orders
+           where company_id = 'bbbbbbbb-0000-0000-0000-00000000000b'), 0::bigint,
+          'El usuario de A no ve órdenes de B');
+select throws_ok($$ insert into app.purchase_orders
+  (organization_id, company_id, supplier_id, code, currency)
+  values ('cccccccc-0000-0000-0000-00000000000c', 'bbbbbbbb-0000-0000-0000-00000000000b',
+          'dddddddd-0000-0000-0000-00000000000d', 'OC-1', 'PEN') $$,
+  '42501', null, 'El usuario de A no inserta en B');
+select * from finish();
+rollback;</code></pre>
+
+    <h2 id="d-plan">Plan por aplicación</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>App</th><th>Primero</th><th>Después</th></tr></thead>
+      <tbody>
+        <tr><td>eSupplier</td><td>Revisar los 19 <code>verify_jwt=false</code> y el uso de <code>service_role</code></td><td>Sacar los SQL sueltos de <code>supabase/</code>; chequeo de catálogo RLS</td></tr>
+        <tr><td>eExpenses</td><td>CORS con lista de orígenes en 48 funciones</td><td>Envolver <code>current_tenant_id()</code> y pasarla a lectura del JWT</td></tr>
+        <tr><td>eChange</td><td>Corregir <code>current_company_id()</code> (LIMIT, <code>search_path</code>)</td><td>Revisar 25 <code>verify_jwt=false</code></td></tr>
+        <tr><td>eCommerce</td><td>Verificar la firma en <code>_shared/auth.ts</code></td><td>No crear enums nuevos</td></tr>
+        <tr><td>GMAO</td><td><code>search_path</code> en <code>provision_tenant_schema</code>; chequeo de catálogo RLS</td><td>ADR sobre esquema por tenant vs. columna</td></tr>
+        <tr><td>TMS</td><td>Referencia de RLS desde Java; mantener</td><td>Publicar su patrón de rol de ejecución como plantilla</td></tr>
+        <tr><td>WMS</td><td>Decidir un solo dueño del esquema y retirar el modelo duplicado</td><td><code>search_path</code> en <code>inv_serial_event_inmutable</code>; pgTAP</td></tr>
+        <tr><td>Comerza</td><td>Chequeo de nombres de migración en CI</td><td>Trigger único de <code>updated_at</code> en todas las tablas</td></tr>
+      </tbody>
+    </table></div>
+    <h2 id="d-glos">Glosario</h2>
+    <p class="intro">Términos del estándar de datos, en orden alfabético.</p>
+    <dl class="glos"><div><dt>anon y authenticated</dt><dd>Roles de PostgreSQL que Supabase usa para visitantes sin sesión y para usuarios con sesión.</dd></div><div><dt>Borrado lógico</dt><dd>Marcar una fila con <code>deleted_at</code> en lugar de eliminarla.</dd></div><div><dt>check</dt><dd>Restricción que valida un valor al guardarlo, por ejemplo <code>check (quantity &gt; 0)</code>.</dd></div><div><dt>Chequeo de catálogo</dt><dd>Consulta a las tablas del sistema (<code>pg_class</code>) que verifica que toda tabla tenga RLS activada y forzada.</dd></div><div><dt>enum</dt><dd>Tipo de PostgreSQL con valores fijos. Difícil de modificar; en la suite se prefiere <code>check</code> o tabla catálogo.</dd></div><div><dt>Expandir y contraer</dt><dd>Forma de hacer cambios destructivos en dos pasos: primero se agrega lo nuevo, luego se quita lo viejo.</dd></div><div><dt>FK y FK compuesta</dt><dd>Clave foránea: une una fila con otra. Compuesta: usa dos columnas, como <code>(company_id, purchase_order_id)</code>.</dd></div><div><dt>FORCE RLS</dt><dd>Hace que RLS aplique también al dueño de la tabla, no solo a los demás roles.</dd></div><div><dt>Índice concurrently</dt><dd>Índice que se construye sin bloquear escrituras; necesario en tablas grandes con clientes activos.</dd></div><div><dt>Índice parcial</dt><dd>Índice que cubre solo algunas filas, por ejemplo <code>where deleted_at is null</code>.</dd></div><div><dt>jsonb</dt><dd>Columna con JSON binario. Útil para configuración variable; no para datos que se filtran o suman.</dd></div><div><dt>Normalización (3FN)</dt><dd>Organizar las tablas para que cada dato viva en un solo lugar y dependa solo de su clave.</dd></div><div><dt>numeric</dt><dd>Tipo decimal exacto. Se usa para dinero y cantidades; <code>float</code> pierde precisión.</dd></div><div><dt>PK</dt><dd>Clave primaria: identifica una fila de forma única. En la suite, <code>uuid</code>.</dd></div><div><dt>Política RLS</dt><dd>Regla por tabla. <code>using</code> filtra las filas que se leen; <code>with check</code> valida las que se escriben.</dd></div><div><dt>RPC</dt><dd>Función SQL que el frontend llama como un endpoint (<code>supabase.rpc(…)</code>), útil para operaciones atómicas.</dd></div><div><dt>search_path</dt><dd>Lista de esquemas donde PostgreSQL busca nombres. Fijarla en <code>''</code> evita que una función use un objeto suplantado.</dd></div><div><dt>security definer</dt><dd>Función que corre con los permisos de su dueño. Poderosa: siempre con <code>search_path</code> fijo y chequeo interno de permisos.</dd></div><div><dt>stable</dt><dd>Marca de una función que no cambia datos y devuelve lo mismo dentro de una consulta; permite optimizarla.</dd></div><div><dt>timestamptz</dt><dd>Fecha y hora con zona horaria. Es el tipo estándar para todo momento en el tiempo.</dd></div><div><dt>Trigger</dt><dd>Función que la base ejecuta sola al insertar, actualizar o borrar una fila.</dd></div><div><dt>uuid</dt><dd>Identificador único de 128 bits que no revela cuántos registros hay ni su orden.</dd></div></dl>
+    <div class="ctrl-web"></div>
+  </div></div>
+</section>
+
+<!-- ============================ JAVA ============================ -->
+<section class="view" id="java">
+  <div class="band hero"><div class="wrap">
+    <h1>Estándar de backend Java</h1>
+    <p class="lede">El dominio no conoce Spring ni HTTP, la aplicación habla con el mundo por puertos y la base sigue aplicando RLS aunque la consulta venga de Java. TMS ya cumple casi todo; WMS tiene que cerrar primero el acceso a la base sin RLS.</p>
+    <p class="meta" data-meta></p>
+    <p class="meta">Java 21 · Spring Boot 4.0 · Flyway · Spring Security con JWKS de Supabase · ArchUnit · Testcontainers</p>
+    <figure class="panel">
+      <div class="dia">
+      <svg viewBox="0 0 960 440" role="img" aria-label="Arquitectura hexagonal: el dominio al centro, la aplicación con casos de uso y puertos alrededor, adaptadores de entrada a la izquierda y de salida a la derecha; las dependencias apuntan hacia adentro">
+        <polygon points="655,220 567.5,68.4 392.5,68.4 305,220 392.5,371.6 567.5,371.6" class="sft" style="stroke:var(--green);stroke-width:2"/>
+        <polygon points="572,220 526,140.3 434,140.3 388,220 434,299.7 526,299.7" class="bxt"/>
+        <text x="480" y="208" text-anchor="middle" class="w nostroke" style="font:700 18px 'DM Sans'">Dominio</text>
+        <text x="480" y="230" text-anchor="middle" class="wm nostroke" style="font:500 12.5px 'DM Sans'">entidades · reglas</text>
+        <text x="480" y="247" text-anchor="middle" class="wm nostroke" style="font:500 12.5px 'DM Sans'">value objects</text>
+        <text x="480" y="100" text-anchor="middle" class="tt">Aplicación</text>
+        <text x="480" y="118" text-anchor="middle" class="tm">casos de uso</text>
+        <text x="480" y="332" text-anchor="middle" class="tm">puertos (interfaces)</text>
+        <text x="20" y="88" class="tb">Adaptadores de entrada</text>
+        <text x="940" y="58" text-anchor="end" class="tb">Adaptadores de salida</text>
+        <g id="hexad"></g>
+        <text x="480" y="420" text-anchor="middle" class="t">Las dependencias apuntan hacia adentro: el dominio no importa Spring, HTTP ni clases de infraestructura</text>
+      </svg>
+      </div>
+      <figcaption>Los adaptadores de la izquierda llaman a los casos de uso; los de la derecha implementan los puertos que define la aplicación. Cambiar Postgres, el ERP o el emisor de uso toca un adaptador, no el dominio.</figcaption>
+    </figure>
+  </div></div>
+
+  <div class="band doc"><div class="wrap prose">
+    <div class="toc" data-toc></div>
+
+    <h2 id="j-dec">La decisión: hexagonal pragmática</h2>
+    <p>En las dos apps las entidades JPA <i>son</i> el modelo de dominio (93 en TMS, 110 en WMS). Separar todo en modelo puro más modelo de persistencia costaría meses y no cambia lo que importa hoy. La decisión es:</p>
+    <ul class="tight">
+      <li><b>Se permite</b> <code>jakarta.persistence</code> en entidades de <code>domain</code>: anotaciones de mapeo y nada más.</li>
+      <li><b>No se permite</b> en <code>domain</code>: Spring, Spring Data (auditoría, <code>Persistable</code>), Lombok, clases de <code>api</code> o <code>infrastructure</code>.</li>
+      <li><b>Dominios con reglas complejas nuevos</b> (tarifas, asignación de stock, liquidación) se modelan puros, con un mapper en <code>infrastructure</code>.</li>
+      <li>Un CRUD de maestros no necesita puertos propios: controlador, servicio y repositorio bastan, pero en el mismo esqueleto de carpetas.</li>
+    </ul>
+
+    <h2 id="j-estr">Estructura de un módulo</h2>
+<pre><code>com.ebim.tms.rates
+├── api/                    RateCardController, RateCardRequest (record), RateCardResponse (record)
+├── application/            QuoteRateUseCase, QuoteRateService
+│   └── port/               LoadRateCardPort, SaveRateCardPort, FxRatePort
+├── domain/                 RateCard, RateLine, Money (record), RatingPolicy
+└── infrastructure/
+    ├── persistence/        RateCardJpaRepository, RateCardPersistenceAdapter
+    └── fx/                 BcrpFxRateAdapter</code></pre>
+    <div class="rules">
+      <div class="rule"><span class="id">J-01</span><span class="lv o">Obligatorio</span><div><h4>Cuatro capas por módulo</h4><p><code>api</code>, <code>application</code> (con <code>port</code>), <code>domain</code>, <code>infrastructure</code>. Lo transversal va en <code>shared</code>, pequeño y sin lógica de negocio.</p><p class="ev"><b>Hoy:</b> la mayoría de los 17 módulos de TMS lo cumplen. WMS mezcla capas completas, paquetes planos y un <code>security/</code> con 36 clases.</p></div></div>
+      <div class="rule"><span class="id">J-02</span><span class="lv o">Obligatorio</span><div><h4>La aplicación depende de puertos, no de infraestructura</h4><p>Un servicio de aplicación recibe interfaces de <code>application/port</code>; las implementaciones viven en <code>infrastructure</code>.</p><p class="ev"><b>Hoy:</b> TMS tiene 84 puertos; WMS tiene 1, y 232 archivos de aplicación importan infraestructura directamente.</p></div></div>
+      <div class="rule"><span class="id">J-03</span><span class="lv o">Obligatorio</span><div><h4>ArchUnit hace cumplir las reglas</h4><p>Las reglas de dependencia están en pruebas que fallan el build. Se parte de <code>LayeringTest</code>, <code>ModuleBoundaryTest</code> y <code>TenantScopedRepositoryTest</code> de TMS.</p></div></div>
+    </div>
+    <div class="pair">
+      <div><p class="lab good">Puerto y caso de uso</p>
+<pre><code>// application/port/LoadRateCardPort.java
+public interface LoadRateCardPort {
+    Optional&lt;RateCard&gt; findActive(CompanyId company, LaneId lane, LocalDate on);
+}
+
+// application/QuoteRateService.java
+@Service
+public class QuoteRateService implements QuoteRateUseCase {
+    private final LoadRateCardPort rateCards;
+    private final FxRatePort fx;
+
+    public QuoteRateService(LoadRateCardPort rateCards, FxRatePort fx) {
+        this.rateCards = rateCards;
+        this.fx = fx;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Quote quote(QuoteCommand cmd) {
+        RateCard card = rateCards.findActive(cmd.companyId(), cmd.laneId(), cmd.date())
+            .orElseThrow(() -&gt; new RateCardNotFound(cmd.laneId()));
+        return card.price(cmd.shipment(), fx.rateFor(card.currency(), cmd.date()));
+    }
+}</code></pre></div>
+      <div><p class="lab good">Reglas de ArchUnit</p>
+<pre><code>@AnalyzeClasses(packages = "com.ebim.wms")
+class HexagonalRulesTest {
+
+  @ArchTest
+  static final ArchRule domainIsPure = noClasses()
+      .that().resideInAPackage("..domain..")
+      .should().dependOnClassesThat().resideInAnyPackage(
+          "org.springframework..", "..infrastructure..", "..api..");
+
+  @ArchTest
+  static final ArchRule applicationUsesPorts = noClasses()
+      .that().resideInAPackage("..application..")
+      .should().dependOnClassesThat().resideInAPackage("..infrastructure..");
+
+  @ArchTest
+  static final ArchRule apiDoesNotExposeEntities = noClasses()
+      .that().resideInAPackage("..api..")
+      .should().dependOnClassesThat()
+      .areAnnotatedWith(jakarta.persistence.Entity.class);
+}</code></pre></div>
+    </div>
+
+    <h3>Ejemplo: qué entra al dominio</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: Lombok, Spring e infraestructura en domain</p>
+<pre data-lang="java"><code>// domain/RateCard.java
+@Entity @Data @Builder                           // Lombok en el dominio
+@EntityListeners(AuditingEntityListener.class)   // Spring Data en el dominio
+public class RateCard {
+    @Id private UUID id;
+    private BigDecimal price;                     // número suelto, sin moneda
+    @Autowired private FxService fx;              // el dominio llama a infraestructura
+}</code></pre></div>
+      <div><p class="lab good">Así sí: value object puro, probado sin Spring</p>
+<pre data-lang="java"><code>// domain/Money.java
+public record Money(BigDecimal amount, Currency currency) {
+    public Money {
+        Objects.requireNonNull(amount);
+        Objects.requireNonNull(currency);
+        if (amount.signum() &lt; 0) throw new IllegalArgumentException("Monto negativo");
+        amount = amount.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public Money plus(Money other) {
+        if (!currency.equals(other.currency)) throw new CurrencyMismatch(currency, other.currency);
+        return new Money(amount.add(other.amount), currency);
+    }
+}</code></pre></div>
+    </div>
+    <h2 id="j-sec">Seguridad y tenant desde Java</h2>
+    <p>El paso que más importa: que una consulta de Java pase por las mismas políticas RLS que una del navegador. TMS ya lo hace así:</p>
+    <div class="steps">
+      <div><b>Verificar el JWT</b>Contra el JWKS de Supabase, solo ES256 o RS256, con issuer, audience y expiración.</div>
+      <div><b>Fijar la compañía</b>La cabecera de compañía se valida contra las membresías del usuario.</div>
+      <div><b>Abrir la conexión con alcance</b><code>set_config('tms.company_id', …)</code> y <code>set role tms_app</code>, un rol sin privilegio para saltarse RLS.</div>
+      <div><b>Consultar bajo RLS</b>Las políticas leen <code>tms.current_company_id()</code>.</div>
+      <div><b>Limpiar al devolver</b><code>reset role</code> y reset del alcance antes de volver al pool.</div>
+    </div>
+    <div class="rules">
+      <div class="rule"><span class="id">J-04</span><span class="lv p">Prohibido</span><div><h4>Atender peticiones de usuarios con un rol que se salta RLS</h4><p>El tráfico de usuarios corre con un rol de ejecución sin <code>BYPASSRLS</code> y sin ser dueño de las tablas. El dueño solo lo usa Flyway.</p><p class="ev"><b>Hoy:</b> el WMS se conecta como <code>postgres</code> (README del <code>wms-api</code>): si una consulta olvida filtrar por <code>tenantId</code>, devuelve datos de otro cliente. Es el riesgo número uno de este documento.</p></div></div>
+      <div class="rule"><span class="id">J-05</span><span class="lv o">Obligatorio</span><div><h4>JWT solo con claves asimétricas</h4><p>JWKS con ES256/RS256, issuer y audience obligatorios. Se retira el modo HS256 de secreto compartido que conserva el WMS (<code>SupabaseJwtDecoderFactory</code>).</p></div></div>
+      <div class="rule"><span class="id">J-06</span><span class="lv o">Obligatorio</span><div><h4>Permisos por método con constantes</h4><p><code>@EnableMethodSecurity</code> y <code>@PreAuthorize</code> con expresiones definidas como constantes en clases <code>*Policy</code> (patrón del WMS), no cadenas repetidas en cada controlador.</p></div></div>
+    </div>
+<pre><code>// Esquema simplificado de shared/security/TenantScopedDataSource.java (TMS)
+Connection scoped(Connection conn, TenantScope scope) throws SQLException {
+    try (var ps = conn.prepareStatement("select set_config('tms.company_id', ?, false)")) {
+        ps.setString(1, scope.companyId().toString());
+        ps.execute();
+    }
+    try (var st = conn.createStatement()) {
+        st.execute("set role tms_app");            // rol sin BYPASSRLS, no dueño
+    }
+    return conn;
+}
+// Al devolver la conexión al pool: "reset role" y "reset tms.company_id".
+// Un health check de readiness verifica que el rol exista.</code></pre>
+
+    <h3>Ejemplo: con qué usuario se conecta el backend (J-04)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: el superusuario atiende a los usuarios</p>
+<pre data-lang="yaml"><code># application.yml
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/postgres
+    username: postgres            # se salta RLS
+    password: ${DB_PASSWORD}</code></pre></div>
+      <div><p class="lab good">Así sí: rol de ejecución y dueño separados</p>
+<pre data-lang="yaml"><code># application.yml
+spring:
+  datasource:
+    url: ${APP_DB_URL}
+    username: ${APP_DB_RUNTIME_USER}    # puede hacer SET ROLE wms_app
+    password: ${APP_DB_RUNTIME_PASSWORD}
+  flyway:
+    user: ${APP_DB_OWNER_USER}          # el dueño del esquema solo migra
+    password: ${APP_DB_OWNER_PASSWORD}</code></pre></div>
+    </div>
+<pre data-lang="sql"><code>-- Migración del dueño: el rol con el que corre cada petición
+create role wms_app nologin nobypassrls;
+grant wms_app to wms_runtime;                    -- el usuario del pool puede asumirlo
+grant usage on schema wms to wms_app;
+grant select, insert, update, delete on all tables in schema wms to wms_app;
+alter default privileges in schema wms
+  grant select, insert, update, delete on tables to wms_app;</code></pre>    <h3>Ejemplo: permisos con constantes (J-06)</h3>
+<pre data-lang="java"><code>// shared/security/PurchaseOrderPolicy.java
+public final class PurchaseOrderPolicy {
+    public static final String CAN_READ    = "hasAuthority('purchase_orders.read')";
+    public static final String CAN_APPROVE = "hasAuthority('purchase_orders.approve')";
+    private PurchaseOrderPolicy() {}
+}
+
+// api/PurchaseOrderController.java
+@PostMapping("/{id}/approve")
+@PreAuthorize(PurchaseOrderPolicy.CAN_APPROVE)
+public PurchaseOrderResponse approve(@PathVariable UUID id) {
+    return PurchaseOrderResponse.from(approveOrder.approve(new OrderId(id)));
+}</code></pre>
+    <h2 id="j-api">API y contratos</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">J-07</span><span class="lv o">Obligatorio</span><div><h4>DTO <code>record</code> con <code>@Valid</code>; nunca entidades en la respuesta</h4><p>El controlador recibe y devuelve records; el mapeo ocurre en <code>api</code> o en la aplicación.</p><p class="ev"><b>Hoy:</b> 183 archivos de <code>api</code> del WMS importan entidades de dominio (TMS: 25).</p></div></div>
+      <div class="rule"><span class="id">J-08</span><span class="lv o">Obligatorio</span><div><h4>Errores como <code>ProblemDetail</code> con código</h4><p>Un <code>@RestControllerAdvice</code> por app; cada error trae <code>code</code> estable y título en español.</p></div></div>
+      <div class="rule"><span class="id">J-09</span><span class="lv o">Obligatorio</span><div><h4>Rutas versionadas y OpenAPI publicado</h4><p><code>/api/v1/…</code> para el frontend, <code>/integration/v1/…</code> o <code>/internal/platform/v1/…</code> para M2M. springdoc genera el OpenAPI del que el frontend genera su cliente (regla F-02).</p></div></div>
+    </div>
+<pre><code>@RestControllerAdvice
+class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+
+    @ExceptionHandler(RateCardNotFound.class)
+    ProblemDetail notFound(RateCardNotFound ex) {
+        var pd = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        pd.setTitle("Tarifario no encontrado");
+        pd.setProperty("code", "RATE_CARD_NOT_FOUND");
+        return pd;
+    }
+}</code></pre>
+
+    <h3>Ejemplo: qué devuelve un controlador (J-07)</h3>
+<div class="pair">
+      <div><p class="lab bad">Así no: la entidad JPA sale por la API</p>
+<pre data-lang="java"><code>@GetMapping("/{id}")
+public RateCard get(@PathVariable UUID id) {
+    return repo.findById(id).orElseThrow();    // repositorio desde el controlador
+}
+// Expone columnas internas, dispara carga perezosa
+// y cualquier cambio en la tabla rompe al frontend.</code></pre></div>
+      <div><p class="lab good">Así sí: un record como contrato</p>
+<pre data-lang="java"><code>public record RateCardResponse(UUID id, String lane, BigDecimal price,
+                               String currency, LocalDate validFrom) {
+    static RateCardResponse from(RateCard c) {
+        return new RateCardResponse(c.getId(), c.getLane().code(),
+            c.getPrice().amount(), c.getPrice().currency().getCurrencyCode(),
+            c.getValidFrom());
+    }
+}
+
+@GetMapping("/{id}")
+public RateCardResponse get(@PathVariable UUID id) {
+    return RateCardResponse.from(getRateCard.byId(id));   // caso de uso
+}</code></pre></div>
+    </div>
+    <h2 id="j-per">Persistencia, transacciones y outbox</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">J-10</span><span class="lv o">Obligatorio</span><div><h4>Flyway es el único dueño del esquema de la app</h4><p>Hibernate con <code>ddl-auto: validate</code> o <code>none</code>, <code>open-in-view: false</code> y esquema propio. Ver regla D-14 del documento de Datos.</p></div></div>
+      <div class="rule"><span class="id">J-11</span><span class="lv o">Obligatorio</span><div><h4>Outbox transaccional para todo evento hacia afuera</h4><p>El evento se guarda en la misma transacción que el cambio; un worker lo envía con <code>for update skip locked</code>, reintentos y clave de idempotencia. Incluye el reporte de uso del plan (<code>ebim.usage/v1</code>).</p><p class="ev"><b>Hoy:</b> el WMS centraliza su outbox en <code>outbox/</code>; TMS tiene uno por módulo. Para código nuevo se recomienda el centralizado.</p></div></div>
+      <div class="rule"><span class="id">J-12</span><span class="lv r">Recomendado</span><div><h4>SQL nativo solo en infraestructura, siempre con parámetros</h4><p><code>JdbcClient</code> para reportes y consultas pesadas, con parámetros nombrados. TMS tiene una prueba (<code>NativeQueryQuotingTest</code>) que conviene copiar.</p></div></div>
+      <div class="rule"><span class="id">J-13</span><span class="lv r">Recomendado</span><div><h4>Records en vez de Lombok</h4><p>Lombok no entra a <code>domain</code>. En código nuevo, records y constructores explícitos. El WMS usa Lombok en 197 archivos: se retira al tocar cada clase.</p></div></div>
+    </div>
+<pre><code>spring:
+  datasource:
+    url: ${APP_DB_URL}
+    username: ${APP_DB_USERNAME}      # dueño del esquema: solo para Flyway
+    password: ${APP_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.default_schema: tms
+  flyway:
+    schemas: tms
+    baseline-on-migrate: false
+app:
+  runtime-role: tms_app               # rol de ejecución con RLS para tráfico de usuarios</code></pre>
+
+    <h3>Ejemplo: outbox en la misma transacción (J-11)</h3>
+<pre data-lang="java"><code>// application/ApproveOrderService.java
+@Transactional
+public Order approve(OrderId id) {
+    Order order = orders.load(id);
+    order.approve(clock.instant());
+    orders.save(order);
+    outbox.append(OutboxEvent.of("order.approved", order.id(),
+                                 Map.of("total", order.total().amount())));
+    return order;   // mismo commit: se guardan los dos o ninguno
+}</code></pre><pre data-lang="sql"><code>-- infrastructure/outbox: cada réplica toma su lote sin pisarse con las demás
+select id, type, payload
+  from wms.outbox_event
+ where sent_at is null and attempts &lt; 10
+ order by created_at
+ limit 50
+   for update skip locked;</code></pre>
+    <h2 id="j-test">Pruebas y observabilidad</h2>
+    <div class="rules">
+      <div class="rule"><span class="id">J-14</span><span class="lv o">Obligatorio</span><div><h4>Pirámide de pruebas</h4><p>Dominio con pruebas unitarias sin Spring; <code>@WebMvcTest</code> para controladores; integración con Testcontainers y PostgreSQL real (con RLS); ArchUnit; pruebas de contrato con los vectores de <code>ebim.entitlements/v1</code>. Cada módulo con datos de clientes tiene una prueba de aislamiento entre tenants, como <code>TenantRlsIsolationIntegrationTest</code> en TMS.</p><p class="ev"><b>Hoy:</b> TMS tiene 82 pruebas <code>@SpringBootTest</code>; WMS tiene 4, así que casi nada de su filtrado por tenant se prueba contra una base real.</p></div></div>
+      <div class="rule"><span class="id">J-15</span><span class="lv o">Obligatorio</span><div><h4>Actuator protegido y logs con correlation id</h4><p>Health con grupos de liveness y readiness, métricas Prometheus con token, Micrometer, y el <code>X-Correlation-Id</code> en el MDC de cada log.</p></div></div>
+      <div class="rule"><span class="id">J-16</span><span class="lv o">Obligatorio</span><div><h4>Misma línea de versiones</h4><p>Java 21 y Spring Boot 4.0.x en las dos apps. El WMS sigue en 3.5 y sube después de cerrar J-04.</p></div></div>
+    </div>
+
+    <h3>Ejemplo: una prueba de dominio y una de aislamiento (J-14)</h3>
+<pre data-lang="java"><code>// domain: JUnit puro, corre en milisegundos
+class MoneyTest {
+    @Test
+    void noSumaMonedasDistintas() {
+        var pen = new Money(new BigDecimal("10"), Currency.getInstance("PEN"));
+        var usd = new Money(new BigDecimal("10"), Currency.getInstance("USD"));
+        assertThrows(CurrencyMismatch.class, () -&gt; pen.plus(usd));
+    }
+}
+
+// integración: PostgreSQL real con RLS activa
+@SpringBootTest
+@Testcontainers
+class PurchaseOrderIsolationIT {
+    @Container @ServiceConnection
+    static PostgreSQLContainer&lt;?&gt; db = new PostgreSQLContainer&lt;&gt;("postgres:16");
+
+    @Test
+    void laCompaniaANoVeOrdenesDeB() {
+        asCompany(COMPANY_A, () -&gt;
+            assertThat(orders.findAll()).extracting(Order::companyId).containsOnly(COMPANY_A));
+    }
+}</code></pre>
+    <h2 id="j-plan">Plan para TMS y WMS</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Orden</th><th>WMS</th><th>TMS</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>Rol de ejecución con RLS y <code>set_config</code> por petición, copiando <code>TenantScopedDataSource</code> de TMS</td><td>Publicar ese patrón como plantilla para la suite</td></tr>
+        <tr><td class="num">2</td><td>Un solo dueño del esquema; retirar el modelo duplicado de Supabase</td><td>Cerrar los módulos sin capas (<code>ai</code>, <code>intelligence</code>, <code>routing</code>)</td></tr>
+        <tr><td class="num">3</td><td>Retirar el modo HS256</td><td>Generar cliente TypeScript desde OpenAPI para tms-web</td></tr>
+        <tr><td class="num">4</td><td>DTO en los 183 archivos de <code>api</code> que exponen entidades; ArchUnit con <code>apiDoesNotExposeEntities</code></td><td>Mover Spring Data fuera de <code>domain</code> donde exista</td></tr>
+        <tr><td class="num">5</td><td>Puertos en la capa de aplicación, módulo por módulo</td><td>Mantener: referencia de la suite</td></tr>
+        <tr><td class="num">6</td><td>Spring Boot 4.0 y más pruebas de integración con Testcontainers</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <h2 id="j-glos">Glosario</h2>
+    <p class="intro">Términos del estándar de backend, en orden alfabético.</p>
+    <dl class="glos"><div><dt>Actuator</dt><dd>Módulo de Spring Boot que expone salud y métricas de la aplicación.</dd></div><div><dt>Adaptador</dt><dd>Código que conecta el núcleo con el exterior. De entrada: controladores, jobs. De salida: base de datos, ERP, servicios externos.</dd></div><div><dt>ArchUnit</dt><dd>Librería que convierte reglas de arquitectura en pruebas que fallan el build.</dd></div><div><dt>Arquitectura hexagonal</dt><dd>Organización donde el dominio está al centro y se comunica con el exterior solo por puertos y adaptadores.</dd></div><div><dt>BYPASSRLS</dt><dd>Atributo de un rol de PostgreSQL que le permite saltarse RLS. El tráfico de usuarios nunca lo usa.</dd></div><div><dt>Caso de uso</dt><dd>Operación de negocio completa (cotizar, aprobar), implementada en la capa de aplicación.</dd></div><div><dt>ddl-auto y open-in-view</dt><dd>Opciones de Hibernate/Spring. <code>validate</code> impide que Hibernate cambie el esquema; <code>open-in-view: false</code> evita consultas ocultas al armar la respuesta.</dd></div><div><dt>Dominio</dt><dd>Entidades, value objects y reglas del negocio. No conoce Spring, HTTP ni la base.</dd></div><div><dt>DTO</dt><dd>Objeto que define lo que entra o sale por la API. En la suite, un <code>record</code>.</dd></div><div><dt>Entidad JPA</dt><dd>Clase mapeada a una tabla con anotaciones <code>jakarta.persistence</code>.</dd></div><div><dt>ES256, RS256 y HS256</dt><dd>Algoritmos de firma de JWT. ES256 y RS256 usan clave pública y privada; HS256 comparte un secreto y no se permite.</dd></div><div><dt>JWKS</dt><dd>Conjunto de claves públicas que publica Supabase para verificar la firma de los JWT.</dd></div><div><dt>MDC</dt><dd>Contexto de logging que agrega datos (como el correlation id) a cada línea de log.</dd></div><div><dt>Pool de conexiones</dt><dd>Conexiones a la base que se reutilizan (HikariCP). Por eso se limpia el rol y el alcance al devolverlas.</dd></div><div><dt>@PreAuthorize</dt><dd>Anotación de Spring Security que exige un permiso antes de ejecutar un método.</dd></div><div><dt>ProblemDetail</dt><dd>Formato estándar de error HTTP (RFC 9457) que Spring trae incorporado.</dd></div><div><dt>Puerto</dt><dd>Interfaz que la aplicación define para algo que necesita del exterior, por ejemplo <code>LoadRateCardPort</code>.</dd></div><div><dt>Record</dt><dd>Clase inmutable de Java que declara sus campos en una línea. Reemplaza a Lombok en código nuevo.</dd></div><div><dt>Rol de ejecución</dt><dd>Rol de PostgreSQL sin <code>BYPASSRLS</code> con el que corren las peticiones de usuarios (<code>tms_app</code>).</dd></div><div><dt>set_config</dt><dd>Función de PostgreSQL que fija un valor de sesión, como la compañía activa, que luego leen las políticas.</dd></div><div><dt>skip locked</dt><dd>Cláusula que salta las filas bloqueadas por otro proceso; permite varios workers sobre el mismo outbox.</dd></div><div><dt>springdoc</dt><dd>Librería que genera el OpenAPI a partir de los controladores de Spring.</dd></div><div><dt>Testcontainers</dt><dd>Librería que levanta un PostgreSQL real en Docker durante las pruebas.</dd></div><div><dt>Value object</dt><dd>Objeto definido por su valor, inmutable y que se valida a sí mismo, como <code>Money</code>.</dd></div><div><dt>@WebMvcTest</dt><dd>Prueba que levanta solo la capa web de Spring para probar un controlador.</dd></div></dl>
+    <div class="ctrl-web"></div>
+  </div></div>
+</section>
+</main>
+
+<script>
+{
+const ns='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Mapa de la suite */
+const apps=[
+ ['eSupplier','React 18 · MUI 6','Supabase',''],
+ ['eExpenses','React 18 · MUI 6','Supabase',''],
+ ['eChange','React 19 · MUI 9','Supabase','con IA'],
+ ['eCommerce','React 18 · MUI 6','Supabase',''],
+ ['GMAO','React 19 · MUI 9','Supabase','+ Flutter móvil'],
+ ['Comerza','React 18 · CSS','Supabase','POS offline'],
+ ['TMS','React 19 · MUI 9','Java · SB 4.0','+ Supabase'],
+ ['WMS','React 18 · MUI 6','Java · SB 3.5','+ Supabase']];
+document.getElementById('apps').innerHTML=apps.map((a,i)=>{const x=20+i*116,cx=x+54,j=i>5;return `<line x1="${cx}" y1="168" x2="${cx}" y2="186" class="ln"/><rect x="${x}" y="188" width="108" height="96" rx="9" class="${j?'bxj':'bx'}"/><text x="${cx}" y="214" text-anchor="middle" class="tb">${esc(a[0])}</text><text x="${cx}" y="236" text-anchor="middle" class="tm">${esc(a[1])}</text><text x="${cx}" y="254" text-anchor="middle" class="t" style="font-size:12px">${esc(a[2])}</text><text x="${cx}" y="272" text-anchor="middle" class="tm">${esc(a[3])}</text>`}).join('');
+
+/* Flujo Git */
+const st=[[90,'feature/*','una rama por cambio'],[350,'dev','integración DEV'],[610,'qas','pruebas QAS y demo'],[870,'main · PRD','producción']];
+const gates=[[220,'PR + CI verde'],[480,'merge a qas + smoke E2E'],[740,'aprobación humana']];
+document.getElementById('gitflow').innerHTML=st.map((s,i)=>`<circle cx="${s[0]}" cy="70" r="22" class="${i===3?'bxt':'bx'}" style="${i===3?'':'stroke:var(--teal);stroke-width:2'}"/><text x="${s[0]}" y="122" text-anchor="middle" class="tb">${s[1]}</text><text x="${s[0]}" y="142" text-anchor="middle" class="tm">${s[2]}</text>`).join('')+gates.map((g,i)=>`<line x1="${st[i][0]+26}" y1="70" x2="${st[i+1][0]-28}" y2="70" class="ln" marker-end="url(#ar)"/><text x="${g[0]}" y="56" text-anchor="middle" class="t">${g[1]}</text>`).join('');
+
+/* Flujo frontend */
+const fe=[['Componente','Page.tsx','solo pinta y','llama hooks'],['Hook','useWorkOrders()','caché, reintento,','invalidación'],['Módulo api','features/x/api','único lugar que','toca datos'],['Cliente tipado','database.types.ts','tipos generados','del esquema'],['Servidor + RLS','PostgREST · Java','valida y decide','quién ve qué']];
+document.getElementById('feflow').innerHTML=fe.map((b,i)=>{const x=20+i*190,cx=x+80,last=i===4;return `<rect x="${x}" y="90" width="160" height="70" rx="10" class="${last?'bxt':'bx'}"/><text x="${cx}" y="120" text-anchor="middle" class="tb ${last?'w':''}">${b[0]}</text><text x="${cx}" y="142" text-anchor="middle" class="mono ${last?'wm':''}">${b[1]}</text><text x="${cx}" y="188" text-anchor="middle" class="tm">${b[2]}</text><text x="${cx}" y="206" text-anchor="middle" class="tm">${b[3]}</text>`+(i<4?`<line x1="${x+162}" y1="125" x2="${x+188}" y2="125" class="ln" marker-end="url(#ar)"/>`:'')}).join('');
+
+/* Diagrama ER */
+const ents=[
+ ['organizations',20,20,200,['id uuid PK','name text','country char(2)']],
+ ['companies',20,200,200,['id uuid PK','organization_id uuid FK','tax_id text','currency char(3)']],
+ ['memberships',270,20,210,['user_id uuid','organization_id uuid FK','company_id uuid FK','role text','status text']],
+ ['purchase_orders',530,20,220,['id uuid PK','organization_id uuid FK','company_id uuid FK','supplier_id uuid FK','total_amount numeric(14,2)','currency char(3)','created_at timestamptz','deleted_at timestamptz']],
+ ['purchase_order_lines',530,262,220,['id uuid PK','company_id uuid','purchase_order_id uuid','quantity numeric(18,6)','unit_price numeric(14,4)']],
+ ['audit_log',790,20,150,['id bigint PK','company_id uuid','actor_id uuid','action text','before jsonb','after jsonb','at timestamptz']]];
+document.getElementById('er').innerHTML=ents.map(([n,x,y,w,cols])=>{const h=30+cols.length*20+8;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="bx"/><path d="M${x} ${y+8}a8 8 0 0 1 8-8h${w-16}a8 8 0 0 1 8 8v22h-${w}z" class="bxt"/><text x="${x+10}" y="${y+20}" class="w nostroke" style="font:700 13px 'DM Sans'">${n}</text>`+cols.map((c,k)=>`<text x="${x+10}" y="${y+48+k*20}" class="mono">${esc(c)}</text>`).join('')}).join('');
+
+/* Hexágono: adaptadores */
+const inA=[[100,'REST /api/v1','controllers + DTO record',352,128],[192,'Jobs y listeners','outbox worker, scheduler',300,220],[284,'Integración entrante','/integration/v1, JWT M2M',352,312]];
+const outA=[[72,'Postgres','JPA / JdbcClient con RLS',586,96],[148,'Supabase Auth','JWKS ES256 / RS256',631,172],[224,'ebim-gateway','ERP / SAP del cliente',642,248],[300,'Reporte de uso','ebim.usage/v1 vía outbox',598,324]];
+document.getElementById('hexad').innerHTML=inA.map(a=>`<rect x="20" y="${a[0]}" width="220" height="56" rx="9" class="bx"/><text x="34" y="${a[0]+24}" class="tb">${a[1]}</text><text x="34" y="${a[0]+43}" class="tm">${a[2]}</text><line x1="242" y1="${a[0]+28}" x2="${a[3]-4}" y2="${a[4]}" class="ln" marker-end="url(#ar)"/>`).join('')+outA.map(a=>`<rect x="720" y="${a[0]}" width="220" height="50" rx="9" class="bx"/><text x="734" y="${a[0]+21}" class="tb">${a[1]}</text><text x="734" y="${a[0]+39}" class="tm">${a[2]}</text><line x1="718" y1="${a[0]+25}" x2="${a[3]+6}" y2="${a[4]}" class="lnm" marker-end="url(#arm)"/>`).join('');
+
+/* Claves de tenant */
+const keys=[['eSupplier','tenant_id (bigint)','Se mantiene; se mapea en el borde'],['eExpenses','tenant_id + company_id','Se mantiene; se mapea en el borde'],['eChange','organization_id + company_id','Ya cumple'],['eCommerce','org_id + company_id','Equivalente; renombrar solo con ADR'],['GMAO','tenant_id + esquema por tenant','ADR: esquema por tenant vs. columna'],['TMS','company_id (vía tms.company_id)','Organización implícita; se mapea en el borde'],['WMS','organization_id + company_id · tenant_id en Flyway','Unificar al decidir el dueño del esquema'],['Comerza','org_id + company_id','Equivalente; renombrar solo con ADR']];
+document.getElementById('keys').innerHTML=keys.map(k=>`<div class="kr"><b>${k[0]}</b><span><span class="chip">${esc(k[1])}</span></span><span>${k[2]}</span></div>`).join('')+`<div class="kr target"><b>Meta</b><span><span class="chip">organization_id + company_id (uuid)</span></span><span>Contrato de plataforma §8 · apps y módulos nuevos</span></div>`;
+
+/* Diagnóstico */
+const crit=['TS strict','Lint','Tests front','Capa de datos','Tipos generados','RLS como autoridad','Migraciones','Edge Functions'];
+const H={
+ eSupplier:[['b','Off','≈1.474 any'],['w','Parcial','script sin config'],['o','Sí','138'],['o','Sí','handlers'],['b','No',''],['w','Parcial','grants anon legados'],['w','Parcial','baseline pg_dump + SQL sueltos'],['w','Parcial','19 verify_jwt=false']],
+ eExpenses:[['o','On',''],['b','No','no instalado'],['w','Pocos','23'],['b','No','56 pantallas consultan'],['o','Sí',''],['w','Parcial','helper sin (select) ×262'],['w','Parcial','6 nombres inválidos'],['b','No','CORS * en 48']],
+ eChange:[['b','Off',''],['o','Sí','oxlint'],['o','Sí','193'],['w','Parcial','api.ts de 9.050 líneas'],['b','No',''],['w','Parcial','helper sin LIMIT'],['b','No','72 nombres inválidos'],['w','Parcial','25 verify_jwt=false']],
+ eCommerce:[['o','On','+ noUnchecked'],['o','Sí','ESLint'],['o','Sí','471'],['o','Sí','features/*/api'],['o','Sí','db:types'],['o','Sí','189 de 201 tablas'],['w','Parcial','1 versión duplicada'],['w','Parcial','JWT sin verificar firma']],
+ GMAO:[['b','Off',''],['o','Sí','oxlint'],['b','No','0 pruebas'],['b','No','19 .tsx consultan'],['b','No',''],['w','Parcial','SD sin search_path'],['w','Parcial','1 nombre no estándar'],['w','Parcial','CORS * en 23']],
+ Comerza:[['o','On',''],['b','No','sin linter'],['o','Sí','150'],['w','Parcial','2 diálogos se saltan'],['b','No',''],['o','Sí','FORCE en todas'],['b','No','30 nombres inválidos'],['w','Parcial','CORS * en 13']],
+ TMS:[['b','Off',''],['o','Sí','oxlint'],['o','Sí','199 + 414 Java'],['o','Sí','cliente REST tipado'],['w','A confirmar','sin OpenAPI generado'],['o','Sí','rol tms_app'],['o','Sí','Flyway único dueño'],['n','—','no usa']],
+ WMS:[['o','On',''],['b','No','sin linter'],['o','Sí','214 + 324 Java'],['o','Sí','vía API Java'],['b','No','7.860 líneas a mano'],['b','No','backend con BYPASSRLS'],['b','No','doble historia'],['w','Parcial','4 de 5 verify_jwt=false']]};
+const cls={o:'c-ok',w:'c-warn',b:'c-bad',n:'c-na'};
+document.getElementById('heat').innerHTML=`<thead><tr><th>App</th>${crit.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`+Object.entries(H).map(([app,row])=>`<tr><td>${app}</td>${row.map(c=>`<td><span class="cell ${cls[c[0]]}"><b>${c[1]}</b>${esc(c[2])}</span></td>`).join('')}</tr>`).join('')+'</tbody>';
+
+/* Metadatos de los documentos: código, versión e historial */
+const HOY='9 de diciembre de 2026',ESTADO='En revisión',PROX='9 de marzo de 2027',CLAS='Uso interno';
+const DOCS={
+ inicio:{code:'EBIM-ARQ-000',title:'Panorama técnico de la suite EBIM',kind:'Documento de arquitectura',sub:'Inventario técnico, diagnóstico y riesgos de las 8 aplicaciones de la suite.',ver:'1.3',scope:'Las 8 aplicaciones de la suite',owner:'Liderazgo técnico',aud:'Gerencia, liderazgo técnico y equipos',hist:[['1.0','09-12-2026','Primera emisión: mapa de la suite, diagnóstico y plan de adopción.'],['1.1','09-12-2026','Se retira el plan de adopción; se agregan ficha técnica, madurez por aplicación y riesgos transversales. Identidad visual de grupoebim.com.'],['1.2','09-12-2026','Redacción centrada en las 8 aplicaciones de la suite; sin cambios de reglas.'],['1.3','09-12-2026','Se agregan glosario de términos, ejemplos «así no / así sí» y código con colores por lenguaje.']]},
+ principios:{code:'EBIM-ARQ-001',title:'Principios de arquitectura y gobierno técnico',kind:'Documento de arquitectura',sub:'Reglas transversales de seguridad, multi-tenant, plan contratado y uso, Git, ambientes, observabilidad y gobierno de los documentos.',ver:'1.3',scope:'Las 8 aplicaciones',owner:'Liderazgo técnico',aud:'Todo el equipo técnico',hist:[['1.0','09-12-2026','Primera emisión.'],['1.1','09-12-2026','Se agrega el gobierno de los documentos: códigos, versionado MAYOR.MENOR, estados y revisión trimestral.'],['1.2','09-12-2026','Redacción centrada en las 8 aplicaciones de la suite; sin cambios de reglas.'],['1.3','09-12-2026','Se agregan glosario de términos, ejemplos «así no / así sí» y código con colores por lenguaje.']]},
+ frontend:{code:'EBIM-STD-FE-001',title:'Estándar de desarrollo frontend',kind:'Estándar técnico · React + TypeScript',sub:'Stack, librerías aprobadas, estructura, acceso a datos, tipos, formularios, diseño EBIM y pruebas para las 8 aplicaciones.',ver:'1.3',scope:'Frontends de las 8 aplicaciones',owner:'Liderazgo técnico · referente frontend',aud:'Equipos frontend',hist:[['1.0','09-12-2026','Primera emisión.'],['1.1','09-12-2026','Se agrega el catálogo de librerías aprobadas (MUI, MUI X Data Grid, Charts y Date Pickers, formularios, Excel, PDF, pruebas) y el tema MUI EBIM.'],['1.2','09-12-2026','Redacción centrada en las 8 aplicaciones de la suite; sin cambios de reglas.'],['1.3','09-12-2026','Se agregan glosario de términos, ejemplos «así no / así sí» y código con colores por lenguaje.']]},
+ datos:{code:'EBIM-STD-DB-001',title:'Estándar de datos: PostgreSQL y Supabase',kind:'Estándar técnico · PostgreSQL + Supabase',sub:'Modelo relacional, normalización, clave de tenant, RLS, funciones, migraciones, Edge Functions y pruebas de base de datos.',ver:'1.3',scope:'Toda base de la suite, incluidas las migraciones Flyway',owner:'Liderazgo técnico · referente de datos',aud:'Equipos que tocan la base de datos',hist:[['1.0','09-12-2026','Primera emisión.'],['1.1','09-12-2026','Formato de norma: código, control del documento e historial. Sin cambios de reglas.'],['1.2','09-12-2026','Redacción centrada en las 8 aplicaciones de la suite; sin cambios de reglas.'],['1.3','09-12-2026','Se agregan glosario de términos, ejemplos «así no / así sí» y código con colores por lenguaje.']]},
+ java:{code:'EBIM-STD-BE-001',title:'Estándar de backend Java',kind:'Estándar técnico · Java 21 + Spring Boot',sub:'Arquitectura hexagonal pragmática, seguridad y RLS desde Java, API, persistencia, outbox, pruebas y observabilidad.',ver:'1.3',scope:'TMS y WMS',owner:'Liderazgo técnico · referente Java',aud:'Equipos TMS y WMS',hist:[['1.0','09-12-2026','Primera emisión.'],['1.1','09-12-2026','Formato de norma: código, control del documento e historial. Sin cambios de reglas.'],['1.2','09-12-2026','Redacción centrada en las 8 aplicaciones de la suite; sin cambios de reglas.'],['1.3','09-12-2026','Se agregan glosario de términos, ejemplos «así no / así sí» y código con colores por lenguaje.']]}};
+const logoUse='<svg class="logo" viewBox="0 0 879.21 462.13" aria-hidden="true"><use href="#ebim-logo"/></svg>';
+for(const [id,d] of Object.entries(DOCS)){
+  const v=document.getElementById(id);if(!v)continue;
+  const m=v.querySelector('[data-meta]');if(m)m.innerHTML=`<span class="code">${d.code}</span> Versión ${d.ver} · ${ESTADO} · ${HOY}`;
+  const toc=[...v.querySelectorAll('.doc h2[id]')].map(h=>`<li>${esc(h.textContent)}</li>`).join('');
+  const hist=`<table><thead><tr><th>Versión</th><th>Fecha</th><th>Cambios</th></tr></thead><tbody>${d.hist.map(h=>`<tr><td>${h[0]}</td><td style="white-space:nowrap">${h[1]}</td><td>${esc(h[2])}</td></tr>`).join('')}</tbody></table>`;
+  const grid=`<div class="meta-grid">${[['Código',d.code],['Versión',d.ver],['Estado',ESTADO],['Fecha de emisión',HOY],['Próxima revisión',PROX],['Clasificación',CLAS],['Responsable',d.owner],['Alcance',d.scope],['Dirigido a',d.aud]].map(x=>`<div><span>${x[0]}</span>${esc(x[1])}</div>`).join('')}</div>`;
+  v.insertAdjacentHTML('afterbegin',`<div class="cover">${logoUse}<svg class="mark" viewBox="0 0 410 462" aria-hidden="true"><use href="#ebim-iso"/></svg><div class="kind">${d.kind} · ${d.code}</div><h1>${d.title}</h1><p class="sub">${d.sub}</p><dl><div><dt>Versión</dt><dd>${d.ver}</dd></div><div><dt>Estado</dt><dd>${ESTADO}</dd></div><div><dt>Fecha</dt><dd>${HOY}</dd></div><div><dt>Responsable</dt><dd>${d.owner}</dd></div><div><dt>Clasificación</dt><dd>${CLAS}</dd></div><div><dt>Próxima revisión</dt><dd>${PROX}</dd></div></dl></div><div class="ctrl"><h2>Control del documento</h2>${grid}<h3>Historial de versiones</h3>${hist}<h3>Contenido</h3><ol>${toc}</ol></div>`);
+  const w=v.querySelector('.ctrl-web');if(w)w.innerHTML=`<h2>Control del documento</h2>${grid}<h3>Historial de versiones</h3><div class="scroll">${hist}</div>`;
+}
+document.getElementById('doccards').innerHTML=Object.entries(DOCS).filter(([id])=>id!=='inicio').map(([id,d])=>`<a class="dc" href="#${id}"><span class="code-s">${d.code} · v${d.ver}</span><h3>${d.title}</h3><p>${d.sub}</p><span class="who">Para: ${d.aud}</span></a>`).join('');
+document.getElementById('govtable').innerHTML=`<thead><tr><th>Código</th><th>Documento</th><th>Versión</th><th>Alcance</th><th>Responsable</th></tr></thead><tbody>${Object.values(DOCS).map(d=>`<tr><td><code>${d.code}</code></td><td>${d.title}</td><td class="num">${d.ver}</td><td>${d.scope}</td><td>${d.owner}</td></tr>`).join('')}</tbody>`;
+
+/* Ficha técnica */
+const F=[
+ ['eSupplier','Portal de proveedores y homologación','React 18 · MUI 6 · Vite 5','Supabase · 50 Edge Functions','70 migraciones · public','tenant_id (bigint)','138 front · 45 SQL','Amplify'],
+ ['eExpenses','Gastos y rendiciones','React 18 · MUI 6 · Vite 5','Supabase · 53 Edge Functions','215 migraciones · public, private','tenant_id + company_id','23 front · 12 pgTAP','Amplify · Railway'],
+ ['eChange','Gestión del cambio con IA para mesas de servicio ITIL','React 19 · MUI 9 · Vite 8','Supabase · 43 Edge Functions','387 migraciones · public, privado, bi','organization_id + company_id','193 front · 114 pgTAP','Amplify'],
+ ['eCommerce','Comercio electrónico B2B y B2C','React 18 · MUI 6 · Vite 6','Supabase · 43 Edge Functions','313 migraciones · public, ebim','org_id + company_id','471 front · 3 pgTAP','Amplify'],
+ ['GMAO','Mantenimiento de activos','React 19 · MUI 9 · Vite 8 · app Flutter','Supabase · 45 Edge Functions','104 migraciones · esquema por tenant','tenant_id','0 front · 5 SQL','Amplify'],
+ ['TMS','Transporte multiempresa','React 19 · MUI 9 · Vite 8','Java 21 · Spring Boot 4.0 · 17 módulos','99 Flyway · esquema tms','company_id','199 front · 414 Java','Amplify · Render'],
+ ['WMS','Gestión de almacenes','React 18 · MUI 6 · Vite 5 · PWA','Java 21 · Spring Boot 3.5 · 36 paquetes','57 Supabase + 62 Flyway','organization_id + company_id · tenant_id','214 front · 324 Java','Docker'],
+ ['Comerza','Punto de venta multisector','React 18 · CSS propio · Vite 5 · PWA offline','Supabase · 18 Edge Functions + servicios Node','205 migraciones · app, operator','org_id + company_id','150 front · 101 SQL','Por definir']];
+document.getElementById('ficha').innerHTML=`<thead><tr>${['App','Qué resuelve','Frontend','Backend','Base de datos','Clave de tenant','Pruebas','Despliegue'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${F.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+/* Madurez por aplicación */
+const mat=Object.entries(H).map(([app,row])=>{const c={o:0,w:0,b:0};for(const x of row)if(c[x[0]]!==undefined)c[x[0]]++;const n=c.o+c.w+c.b;return {app,c,n,p:Math.round((c.o+c.w/2)/n*100)};}).sort((a,b)=>b.p-a.p);
+document.getElementById('mat').innerHTML=mat.map(m=>`<div class="mr"><b>${m.app}</b><div class="sb" role="img" aria-label="${m.app}: ${m.c.o} cumple, ${m.c.w} parcial, ${m.c.b} no cumple"><i class="g" style="width:${m.c.o/m.n*100}%"></i><i class="a" style="width:${m.c.w/m.n*100}%"></i><i class="r" style="width:${m.c.b/m.n*100}%"></i></div><span class="pc">${m.p}%</span></div>`).join('');
+
+/* Riesgos transversales */
+const R=[
+ ['alta','El backend del WMS no pasa por RLS','El wms-api se conecta como postgres, que se salta RLS: si una consulta olvida filtrar por tenant, entrega datos de otro cliente.',['WMS'],'EBIM-STD-BE-001 · J-04'],
+ ['alta','Edge Functions más abiertas de lo necesario','CORS con * y verify_jwt=false en decenas de funciones; en eCommerce el JWT se decodifica sin verificar la firma.',['eExpenses','eChange','eSupplier','eCommerce','GMAO','Comerza','WMS'],'EBIM-STD-DB-001 · D-18 a D-20'],
+ ['alta','Uso amplio de la service_role','eExpenses (49 funciones) y eSupplier (46 archivos) operan con la llave que ignora RLS, con poca verificación previa del usuario.',['eExpenses','eSupplier'],'EBIM-STD-DB-001 · D-20'],
+ ['media','El mismo dominio modelado dos veces','En el WMS, Supabase y Flyway definen en la misma base items y md_item, outbound_orders y out_order, dos outbox distintos.',['WMS'],'EBIM-STD-DB-001 · D-14'],
+ ['media','Librería de Excel con vulnerabilidades','xlsx 0.18.5, la última publicada en npm, tiene vulnerabilidades corregidas solo fuera de npm.',['eExpenses','GMAO'],'EBIM-STD-FE-001 · Librerías'],
+ ['media','Tipos escritos a mano o inexistentes','6 de 8 apps no generan tipos desde la base o la API; el WMS mantiene 7.860 líneas de tipos a mano.',['eSupplier','eChange','GMAO','WMS','Comerza','TMS'],'EBIM-STD-FE-001 · F-02'],
+ ['media','Compuertas de calidad incompletas','TypeScript strict apagado en 4 apps, 2 sin linter y GMAO sin pruebas de frontend.',['eSupplier','eChange','GMAO','TMS','WMS','Comerza'],'EBIM-STD-FE-001 · F-08, F-14'],
+ ['media','Migraciones con nombres inválidos','114 archivos con hora imposible y una versión duplicada: el orden de aplicación deja de ser confiable.',['eChange','Comerza','eExpenses','WMS','eCommerce'],'EBIM-STD-DB-001 · D-15']];
+document.getElementById('risks').innerHTML=R.map(r=>`<div class="rk"><span class="sev ${r[0]}">Severidad ${r[0]}</span><h3>${esc(r[1])}</h3><p>${esc(r[2])}</p><div class="apps">${r[3].map(a=>`<span>${a}</span>`).join('')}</div><p class="ev" style="margin-top:10px;font-size:13.5px;color:var(--mut)">Corrige: ${esc(r[4])}</p></div>`).join('');
+
+/* Índices por documento */
+for(const v of document.querySelectorAll('.view')){const t=v.querySelector('[data-toc]');if(!t)continue;t.innerHTML=[...v.querySelectorAll('h2[id]')].map(h=>`<button type="button" data-go="${h.id}">${esc(h.textContent.split(':')[0])}</button>`).join('');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){document.getElementById(b.dataset.go)?.scrollIntoView({behavior:'smooth',block:'start'});}});
+
+/* Resaltado de código por lenguaje */
+const KW={
+ ts:'import|from|export|const|let|var|function|return|async|await|if|else|for|of|in|new|type|interface|as|default|throw|try|catch|class|extends|implements|readonly|typeof|null|undefined|true|false|void',
+ sql:'create|or|replace|table|function|returns|language|stable|security|definer|set|as|select|from|where|and|not|null|default|primary|key|references|foreign|unique|check|in|index|on|trigger|before|after|update|for|each|row|execute|alter|enable|force|level|revoke|grant|all|to|policy|using|with|insert|delete|values|begin|end|declare|if|then|raise|exception|is|into|any|order|by|limit|skip|locked|cascade|add|column|drop|role|nologin|nobypassrls|usage|schema|privileges|tables|rollback|true|false|join|returning|errcode|plan|finish',
+ java:'public|private|protected|class|interface|record|static|final|void|return|new|extends|implements|import|package|throws|throw|try|catch|var|if|else|this|null|true|false|for|super',
+ bash:'if|then|fi|for|do|done|echo|exit|printf|grep|ls|git|xargs|cut|sort|uniq|supabase|commit|push|switch|diff',
+};
+const TY={sql:'uuid|text|numeric|char|varchar|timestamptz|timestamp|date|bigint|boolean|jsonb|void|integer|serial|float|uuid\\[\\]'};
+const W=l=>`\\b(?:${l})\\b`;
+const LX={
+ ts:[['c','//.*|/\\*[\\s\\S]*?\\*/'],['s',"'(?:[^'\\\\\\n]|\\\\.)*'|\"(?:[^\"\\\\\\n]|\\\\.)*\"|`(?:[^`\\\\]|\\\\.)*`"],['k',W(KW.ts)],['t','\\b[A-Z][A-Za-z0-9_]*\\b'],['n','\\b\\d[\\d_]*(?:\\.\\d+)?\\b'],['f','\\b[a-zA-Z_$][\\w$]*(?=\\()']],
+ sql:[['c','--.*'],['s',"'(?:[^']|'')*'"],['k',W(KW.sql)],['t',W(TY.sql)],['n','\\b\\d+(?:\\.\\d+)?\\b'],['f','\\b[a-z_][\\w]*(?:\\.[a-z_]\\w*)*(?=\\s*\\()']],
+ java:[['c','//.*|/\\*[\\s\\S]*?\\*/'],['s','"(?:[^"\\\\\\n]|\\\\.)*"'],['a','@\\w+'],['k',W(KW.java)],['t','\\b[A-Z][A-Za-z0-9_]*\\b'],['n','\\b\\d+(?:\\.\\d+)?\\b'],['f','\\b[a-z_][\\w]*(?=\\()']],
+ bash:[['c','#.*'],['s',"'[^']*'|\"(?:[^\"\\\\]|\\\\.)*\""],['n','\\$\\{?\\w+\\}?|\\$\\('],['k',W(KW.bash)],['a','\\b[A-Z][A-Z0-9_]{2,}(?==)']],
+ yaml:[['c','#.*'],['k','^[ \\t]*[\\w.-]+(?=:)'],['s',"'[^']*'|\"[^\"]*\""],['n','\\$\\{[^}]+\\}|\\b\\d+\\b|\\b(?:true|false)\\b']],
+ json:[['c','//.*'],['k','"(?:[^"\\\\]|\\\\.)*"(?=\\s*:)'],['s','"(?:[^"\\\\]|\\\\.)*"'],['n','\\b\\d+\\b|\\b(?:true|false|null)\\b'],['a','\\bHTTP \\d{3}\\b']],
+ tree:[['c','[├└│─]+'],['k','[\\w.@-]+/(?=\\s|$)'],['n','←.*']],
+};
+const LABEL={ts:'TypeScript',sql:'SQL',java:'Java',bash:'Shell',yaml:'YAML',json:'JSON',tree:'Estructura'};
+const REX={};for(const[l,r]of Object.entries(LX))REX[l]=new RegExp(r.map(x=>`(${x[1]})`).join('|'),'g'+(l==='sql'?'im':'m'));
+const guess=t=>{const f=t.split('\n')[0];if(/^#!/.test(f))return 'bash';if(/[├└]/.test(t))return 'tree';if(/^spring:/m.test(t))return 'yaml';if(/\.java\b/.test(f)||/^@\w+/.test(f))return 'java';if(/\.sql\b/.test(f)||/^\s*(--|create |alter |begin;|select )/i.test(f))return 'sql';return 'ts';};
+for(const p of document.querySelectorAll('pre')){
+  const c=p.querySelector('code');if(!c)continue;const t=c.textContent;const l=p.dataset.lang||guess(t);
+  p.dataset.lang=l;p.dataset.label=LABEL[l]||l;const re=REX[l];if(!re)continue;const L=LX[l];
+  let o='',k=0;for(const m of t.matchAll(re)){if(!m[0])continue;const i=m.slice(1).findIndex(x=>x!==undefined);o+=esc(t.slice(k,m.index))+`<span class="tk-${L[i][0]}">${esc(m[0])}</span>`;k=m.index+m[0].length;}
+  c.innerHTML=o+esc(t.slice(k));
+}
+
+/* Copiar código */
+for(const p of document.querySelectorAll('pre')){const b=document.createElement('button');b.type='button';b.className='cp';b.textContent='Copiar';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(p.querySelector('code').innerText);b.textContent='Copiado';}catch(err){b.textContent='No se pudo copiar';}setTimeout(()=>{b.textContent='Copiar'},1600);});p.appendChild(b);}
+
+/* Rutas por hash */
+const views=['inicio','principios','frontend','datos','java'];
+const show=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'inicio';for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id===v);for(const a of document.querySelectorAll('.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false');window.scrollTo(0,0);};
+window.addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
